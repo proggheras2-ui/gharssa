@@ -182,7 +182,7 @@ const Att=(()=>{
  const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
  const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
  const K={P:['√','حاضر'],A:['x','غائب'],E:['@','بعذر'],R:['ت','عن بعد']};
- const today=()=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:+p.day,m:+p.month,y:parseInt(p.year)}}catch(e){return null}};
+ const today=()=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const n=new Date();return{d:+p.day,m:+p.month,y:parseInt(p.year),wd:n.getDay(),g:{d:n.getDate(),m:n.getMonth()+1,y:n.getFullYear()}}}catch(e){return null}};
  const dl=x=>x?`${x.day?x.day+' ':''}${AR(x.d)} ${HM[x.m-1]||''} ${AR(x.y)}هـ`:'';
  let H=null,D=null;
  async function open(host){H=host;H.innerHTML='<p>جارٍ تحميل جدول التحضير...</p>';await load()}
