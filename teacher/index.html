@@ -68,11 +68,51 @@ td.sc{font-weight:700;white-space:nowrap;padding:0 10px}
 .saved{font-size:13px;color:var(--soft);font-weight:700;min-height:20px;margin-top:6px}
 .viewsw{background:none;border:0;color:var(--sky);font-weight:700;text-decoration:underline;padding:0}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-160%);background:var(--navy);color:#fff;padding:10px 22px;border-radius:999px;font-weight:700;z-index:40;transition:transform .3s}.toast.on{transform:translateX(-50%)}.toast.err{background:var(--red)}
+
+/* ===== التحضير ===== */
+.tabs{display:flex;gap:6px;background:#fff;border-radius:999px;padding:5px;margin:0 0 14px;box-shadow:0 6px 18px -14px rgba(40,51,112,.6)}
+.tabs button{flex:1;border:0;background:none;border-radius:999px;padding:10px 8px;font-weight:700;font-size:17px;color:var(--soft);font-family:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.dbar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:10px;margin-bottom:12px}
+.dbar .arr{width:46px;height:46px;border-radius:50%;border:0;background:var(--mist);font-size:24px;font-weight:700;flex:none;cursor:pointer;color:var(--navy)}
+.dbar .arr:disabled{opacity:.35;cursor:default}
+.dbar .dmid{flex:1;min-width:0;text-align:center}
+.dbar .dmid b{display:block;font-size:20px;line-height:1.4}
+.dbar .dmid select{margin-top:4px;max-width:100%;font-size:14px;padding:4px 8px;border-radius:10px;font-family:inherit}
+.today{display:inline-block;background:var(--yellow);border-radius:999px;padding:0 10px;font-size:13px;margin-inline-start:6px;vertical-align:middle}
+.warn{background:#FFF4DC;border:2px solid var(--yellow);border-radius:16px;padding:10px 14px;font-weight:700;margin-bottom:12px}
+.sumrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sumrow div{background:#fff;border-radius:18px;padding:10px;text-align:center}.sumrow b{display:block;font-size:26px;line-height:1.3}.sumrow small{color:var(--soft);font-weight:700}
+.sumrow .p b{color:var(--sky)}.sumrow .a b{color:var(--red)}
+.cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cl{font-family:inherit;text-align:start;color:var(--navy);cursor:pointer;background:#fff;border:3px solid transparent;border-radius:22px;padding:14px 16px;display:grid;gap:4px;position:relative;transition:transform .15s,border-color .15s}
+.cl:hover{transform:translateY(-2px);border-color:var(--line)}.cl:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.cl b{font-size:19px}.cl small{color:var(--soft);font-weight:700}
+.cl .st{justify-self:start;margin-top:4px;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px;background:var(--mist);color:var(--soft)}
+.cl.done{border-color:var(--sky)}.cl.done .st{background:var(--sky);color:#fff}.cl.part .st{background:#FFF4DC;color:var(--navy)}
+.cl .ab{position:absolute;top:12px;left:12px;background:var(--red);color:#fff;border-radius:999px;padding:0 10px;font-weight:700;font-size:14px}
+.chd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.chd h3{margin:0;flex:1;font-size:22px;min-width:160px}.chd small{display:block;color:var(--soft);font-size:14px}
+.kids{display:grid;gap:8px;padding-bottom:110px}
+.kid{background:#fff;border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;border:2px solid transparent}
+.kid .kn{font-weight:700;font-size:17px;min-width:0}.kid .kn small{display:block;color:var(--soft);font-size:12px;font-weight:700}
+.kid.pend{border-style:dashed;border-color:var(--line)}
+.opts{display:flex;gap:6px}
+.opt{font-family:inherit;color:var(--navy);cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:14px;min-width:60px;height:50px;padding:0 6px;font-weight:700;font-size:14px;line-height:1.1;display:grid;place-items:center}
+.opt i{font-style:normal;font-size:18px;display:block}
+.opt[aria-pressed=true].P{background:var(--sky);border-color:var(--sky);color:#fff}
+.opt[aria-pressed=true].A{background:var(--red);border-color:var(--red);color:#fff}
+.opt[aria-pressed=true].E{background:var(--yellow);border-color:var(--yellow);color:var(--navy)}
+.opt[aria-pressed=true].R{background:var(--navy);border-color:var(--navy);color:#fff}
+.kid.pend .opt[aria-pressed=true]{opacity:.7}
+@media(max-width:560px){.kid{grid-template-columns:minmax(0,1fr)}.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.opt{min-width:0}}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--navy);color:#fff;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;box-shadow:0 -10px 30px -10px rgba(20,26,60,.5)}
+.savebar span{font-weight:700}.savebar .btn{padding:10px 24px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
 <header class="brand"><img src="../assets/img/gheras_w.png" alt="جمعية غراس لتنمية الطفل"><span class="sep"></span><img src="../assets/img/ghars_w.png" alt="برنامج غرس"></header>
-<div class="hero"><h1>بوابة المعلمين</h1><p>اختر الطالب، ثم اضغط على الحروف التي أتقنها</p></div>
+<div class="hero"><h1>بوابة المعلمين</h1><p id="herop">اختر الطالب، ثم اضغط على الحروف التي أتقنها</p></div>
 <main class="wrap" id="app"></main>
 <div class="toast" id="toast"></div>
 <script src="../assets/report.js"></script>
@@ -81,7 +121,7 @@ const LIVE='https://script.google.com/macros/s/AKfycbwtAZTJu0tl13PkE6D7NjqMbjtnZ
 const qp=new URLSearchParams(location.search);const API_URL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&qp.get('api')?qp.get('api'):LIVE;
 const $=s=>document.querySelector(s);const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ERR={badpin:'الرمز غير صحيح',locked:'محاولات كثيرة.. انتظر ١٥ دقيقة ثم حاول',auth:'انتهت الجلسة، أدخل الرمز من جديد',forbidden:'ليست لديك صلاحية',moved:'تغيّر ترتيب الطلاب.. حدّث الصفحة'};
+const ERR={attaccess:'لا يمكن فتح جدول التحضير، أبلغ مدير البرنامج',attnohead:'لم أجد عمود «اسم الطالب» في جدول التحضير',attempty:'جدول التحضير فارغ',baddate:'التاريخ غير موجود في الجدول',badpin:'الرمز غير صحيح',locked:'محاولات كثيرة.. انتظر ١٥ دقيقة ثم حاول',auth:'انتهت الجلسة، أدخل الرمز من جديد',forbidden:'ليست لديك صلاحية',moved:'تغيّر ترتيب الطلاب.. حدّث الصفحة'};
 let TOK='',ME=null,SHEETS=[];try{TOK=sessionStorage.getItem('ghars_ttok')||''}catch(e){}
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2800)}
 async function api(a,d={}){let r;try{r=await fetch(API_URL,{method:'POST',body:JSON.stringify({a,tok:TOK,...d})}).then(x=>x.json())}catch(e){throw Object.assign(new Error('net'),{msg:'تعذّر الاتصال، تحقّق من الإنترنت'})}
@@ -90,7 +130,7 @@ function login(msg){$('#app').innerHTML=`<div class="card login"><h2>أدخل ر
 <div class="pins">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم ${i+1}" autocomplete="off">`).join('')}</div><div class="err" role="alert">${esc(msg||'')}</div><button class="btn" id="go">دخول</button></div>`;
  const ins=[...document.querySelectorAll('.pins input')];const norm=v=>v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
  const go=async()=>{const pin=ins.map(i=>i.value).join('');if(pin.length<6){$('.err').textContent='اكتب الرمز كاملًا';return}$('.err').textContent='جارٍ الدخول...';
-  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({a:'pinlogin',pin})}).then(x=>x.json()).catch(()=>({ok:false,error:'net'}));if(!r.ok)throw Object.assign(new Error(r.error),{msg:r.error==='auth'?'الخادم لم يُحدَّث بعد: انشر «إصدار جديد» من Api.gs':r.error==='net'?'تعذّر الاتصال، تحقّق من الإنترنت':(ERR[r.error]||'حدث خطأ')});TOK=r.tok;try{sessionStorage.setItem('ghars_ttok',TOK)}catch(e){}ME=r.user;SHEETS=r.sheets;grid()}catch(e){$('.err').textContent=e.msg;ins.forEach(i=>i.value='');ins[0].focus()}};
+  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({a:'pinlogin',pin})}).then(x=>x.json()).catch(()=>({ok:false,error:'net'}));if(!r.ok)throw Object.assign(new Error(r.error),{msg:r.error==='auth'?'الخادم لم يُحدَّث بعد: انشر «إصدار جديد» من Api.gs':r.error==='net'?'تعذّر الاتصال، تحقّق من الإنترنت':(ERR[r.error]||'حدث خطأ')});TOK=r.tok;try{sessionStorage.setItem('ghars_ttok',TOK)}catch(e){}ME=r.user;SHEETS=r.sheets;shell()}catch(e){$('.err').textContent=e.msg;ins.forEach(i=>i.value='');ins[0].focus()}};
  ins.forEach((inp,i)=>{inp.addEventListener('input',()=>{const v=norm(inp.value);if(v.length>1){v.slice(0,6).split('').forEach((c,j)=>{if(ins[i+j])ins[i+j].value=c})}else inp.value=v;const n=ins.findIndex(x=>!x.value);if(n>=0)ins[n].focus();else go()});
   inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&ins[i-1])ins[i-1].focus();if(e.key==='Enter')go()})});
  $('#go').onclick=go;ins[0].focus()}
@@ -98,9 +138,17 @@ function login(msg){$('#app').innerHTML=`<div class="card login"><h2>أدخل ر
 async function maybeSendReport(d,s,r){if(!r||!r.notify||typeof drawGharsReport!=='function')return;try{const [gh,gs]=await Promise.all([loadImg('../assets/img/gheras_h.png'),loadImg('../assets/img/ghars_h.png')]);
  const cv=await drawGharsReport({name:s.name,teacher:d.sheet,letters:d.letters,marks:s.marks,gheras:gh,ghars:gs,font:'Ruqiaround'});
  const x=await api('report.send',{sheet:d.sheet,row:s.row,name:s.name,png:cv.toDataURL('image/png').split(',')[1]});if(x.sent)toast('📧 اكتمل التقييم وأُرسل التقرير لوليّ الأمر')}catch(e){}}
-async function grid(){if(!SHEETS.length){$('#app').innerHTML='<div class="card login"><h2>لا يوجد فصل مرتبط بحسابك</h2><p>اطلب من مدير البرنامج ربط فصلك بحسابك.</p></div>';return}
- $('#app').innerHTML=`<div class="bar"><h2>أهلًا ${esc(ME.name)}</h2>${SHEETS.length>1?'<select id="sh"></select>':''}<button class="btn g" id="out">خروج</button></div><div id="g">جارٍ التحميل...</div>`;
- $('#out').onclick=async()=>{try{await api('logout')}catch(e){}TOK='';try{sessionStorage.removeItem('ghars_ttok')}catch(e){}login()};
+const canAtt=()=>!!(ME&&ME.perms&&ME.perms.indexOf('attendance')>=0);
+async function logout(){try{await api('logout')}catch(e){}TOK='';try{sessionStorage.removeItem('ghars_ttok')}catch(e){}login()}
+function shell(){if(!canAtt())return grid();
+ const both=SHEETS.length>0;let tab='att';try{tab=localStorage.getItem('ghars_ttab')||'att'}catch(e){}if(!both)tab='att';
+ $('#app').innerHTML=`<div class="bar"><h2>أهلًا ${esc(ME.name)}</h2><button class="btn g" id="out">خروج</button></div>${both?'<div class="tabs" role="tablist"><button role="tab" data-t="att">التحضير</button><button role="tab" data-t="let">إتقان الحروف</button></div>':''}<div id="tv"></div>`;
+ $('#out').onclick=logout;
+ const go=t=>{tab=t;try{localStorage.setItem('ghars_ttab',t)}catch(e){}document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('#herop').textContent=t==='att'?'اختر الفصل، ثم حدّد الحاضرين والغائبين':'اختر الطالب، ثم اضغط على الحروف التي أتقنها';t==='att'?Att.open($('#tv')):grid($('#tv'))};
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));go(tab)}
+async function grid(host){const APP=host||$('#app');if(!SHEETS.length){APP.innerHTML='<div class="card login"><h2>لا يوجد فصل مرتبط بحسابك</h2><p>اطلب من مدير البرنامج ربط فصلك بحسابك.</p></div>';return}
+ APP.innerHTML=host?`${SHEETS.length>1?'<div class="bar"><select id="sh"></select></div>':''}<div id="g">جارٍ التحميل...</div>`:`<div class="bar"><h2>أهلًا ${esc(ME.name)}</h2>${SHEETS.length>1?'<select id="sh"></select>':''}<button class="btn g" id="out">خروج</button></div><div id="g">جارٍ التحميل...</div>`;
+ if(!host)$('#out').onclick=logout;
  const sel=$('#sh');if(sel){SHEETS.forEach(n=>{const o=el('option','',esc(n));o.value=n;sel.appendChild(o)});sel.onchange=()=>load(sel.value)}
  let mode=1;try{mode=+(localStorage.getItem('ghars_mode')??1)}catch(e){}
  const load=async name=>{const g=$('#g');g.textContent='جارٍ التحميل...';let d;try{d=await api('letters.get',{sheet:name})}catch(e){g.textContent=e.msg;return}
@@ -129,7 +177,50 @@ async function grid(){if(!SHEETS.length){$('#app').innerHTML='<div class="card l
    if(innerWidth<=860)scrollTo(0,0)};
   drawList();if(innerWidth>860&&d.students.length)open(0);else EV.innerHTML='<p style="color:var(--soft)">اختر طالبًا من القائمة لتقييمه</p>'};
  load(SHEETS[0])}
-(async()=>{if(TOK){try{const r=await api('me');ME=r.user;SHEETS=r.sheets;return grid()}catch(e){}}login()})();
+/* ================= التحضير اليومي ================= */
+const Att=(()=>{
+ const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+ const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+ const K={P:['√','حاضر'],A:['x','غائب'],E:['@','بعذر'],R:['ت','عن بعد']};
+ const today=()=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:+p.day,m:+p.month,y:parseInt(p.year)}}catch(e){return null}};
+ const dl=x=>x?`${x.day?x.day+' ':''}${AR(x.d)} ${HM[x.m-1]||''} ${AR(x.y)}هـ`:'';
+ let H=null,D=null;
+ async function open(host){H=host;H.innerHTML='<p>جارٍ تحميل جدول التحضير...</p>';await load()}
+ async function load(col){try{D=await api('att.load',{today:today(),col:col||0})}catch(e){H.innerHTML=`<div class="card login"><h2>تعذّر فتح التحضير</h2><p>${esc(e.msg)}</p><button class="btn" id="rt">إعادة المحاولة</button></div>`;H.querySelector('#rt').onclick=()=>load(col);return}
+  list()}
+ const dt=()=>D.dates.find(x=>x.col===D.col);
+ function dateBar(){const i=D.dates.findIndex(x=>x.col===D.col),x=dt();
+  return `<div class="dbar"><button class="arr" id="dprev" aria-label="اليوم السابق" ${i<=0?'disabled':''}>›</button><div class="dmid"><b>${x?esc(dl(x)):'اختر التاريخ'}${x&&x.col===D.today?'<span class="today">اليوم</span>':''}</b><select id="dsel" aria-label="اختر تاريخ التحضير">${D.col?'':'<option value="">— اختر التاريخ —</option>'}${D.dates.map(y=>`<option value="${y.col}" ${y.col===D.col?'selected':''}>${esc((y.day?y.day+' ':'')+y.label)}${y.col===D.today?' (اليوم)':''}</option>`).join('')}</select></div><button class="arr" id="dnext" aria-label="اليوم التالي" ${i<0||i>=D.dates.length-1?'disabled':''}>‹</button></div>`}
+ function bindDate(){const i=D.dates.findIndex(x=>x.col===D.col);
+  H.querySelector('#dsel').onchange=e=>e.target.value&&load(+e.target.value);
+  const p=H.querySelector('#dprev'),n=H.querySelector('#dnext');if(p)p.onclick=()=>load(D.dates[i-1].col);if(n)n.onclick=()=>load(D.dates[i<0?0:i+1].col)}
+ function stats(){let p=0,a=0,done=0;D.classes.forEach(c=>{let k=0;c.students.forEach(s=>{if(s.s)k++;if(s.s==='P'||s.s==='R')p++;if(s.s==='A')a++});if(k===c.students.length&&k)done++});return{p,a,done}}
+ function list(){
+  if(!D.col){H.innerHTML=dateBar()+`<div class="warn">${D.dates.length?'لا يوجد في الجدول عمود لتاريخ اليوم. اختر التاريخ من القائمة أعلاه.':'لم أجد تواريخ في جدول التحضير.'}</div>`;bindDate();return}
+  const st=stats();
+  H.innerHTML=dateBar()+`<div class="sumrow"><div><b>${AR(st.done)} / ${AR(D.classes.length)}</b><small>فصول محضّرة</small></div><div class="p"><b>${AR(st.p)}</b><small>حاضر</small></div><div class="a"><b>${AR(st.a)}</b><small>غائب</small></div></div>
+  <div class="cls">${D.classes.map((c,i)=>{const n=c.students.length,k=c.students.filter(s=>s.s).length,a=c.students.filter(s=>s.s==='A').length;const cls=k===n&&n?'done':k?'part':'';
+   return `<button class="cl ${cls}" data-i="${i}"><b>${esc(c.teacher||'فصل '+AR(i+1))}</b><small>${[c.room,c.level&&('المستوى '+c.level),c.stage].filter(Boolean).map(esc).join(' · ')}</small><small>${AR(n)} طالبًا</small><span class="st">${cls==='done'?'✓ تم التحضير':cls==='part'?'بقي '+AR(n-k):'لم يُحضَّر'}</span>${a?`<span class="ab">${AR(a)} غائب</span>`:''}</button>`}).join('')}</div>`;
+  bindDate();H.querySelectorAll('.cl').forEach(b=>b.onclick=()=>klass(+b.dataset.i))}
+ function klass(i){const c=D.classes[i],x=dt();
+  const draft=c.students.map(s=>({r:s.r,name:s.name,s:s.s||'P',pend:!s.s,orig:s.s}));
+  const dirty=()=>draft.some(s=>s.pend||s.s!==s.orig);
+  H.innerHTML=`<div class="chd"><button class="btn g" id="bk">→ الفصول</button><h3>${esc(c.teacher||'')}<small>${esc([c.room,c.level&&('المستوى '+c.level)].filter(Boolean).join(' · '))} — ${esc(dl(x))}</small></h3><button class="btn g" id="allp">الكل حاضر</button></div><div class="kids"></div><div class="savebar"><span id="cnt"></span><button class="btn" id="sv">حفظ التحضير</button></div>`;
+  const KD=H.querySelector('.kids');
+  const cnt=()=>{const a=draft.filter(s=>s.s==='A').length,p=draft.filter(s=>s.s==='P'||s.s==='R').length,e=draft.filter(s=>s.s==='E').length;H.querySelector('#cnt').textContent=`حاضر ${AR(p)} · غائب ${AR(a)}${e?' · بعذر '+AR(e):''}`;H.querySelector('#sv').textContent=draft.some(s=>s.orig)?'حفظ التعديلات':'اعتماد التحضير'};
+  const paint=(row,s)=>{row.classList.toggle('pend',s.pend);const sm=row.querySelector('.kn small');if(sm&&!s.pend)sm.remove();row.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k===s.s))};
+  draft.forEach(s=>{const row=el('div','kid'+(s.pend?' pend':''));row.innerHTML=`<div class="kn">${esc(s.name)}${s.pend?'<small>لم يُحفظ بعد</small>':''}</div><div class="opts" role="group" aria-label="حالة ${esc(s.name)}">${Object.keys(K).map(k=>`<button class="opt ${k}" data-k="${k}" aria-pressed="${s.s===k}"><i>${K[k][0]}</i>${K[k][1]}</button>`).join('')}</div>`;
+   row.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;s.s=(s.s===k&&!s.pend)?'':k;s.pend=false;paint(row,s);cnt()});KD.appendChild(row)});
+  cnt();
+  H.querySelector('#allp').onclick=()=>{draft.forEach((s,j)=>{s.s='P';s.pend=false;paint(KD.children[j],s)});cnt()};
+  const bk=H.querySelector('#bk');bk.onclick=()=>{if(dirty()&&!bk.dataset.sure){bk.dataset.sure=1;toast('لم تحفظ التحضير بعد — اضغط «الفصول» مرة أخرى للخروج دون حفظ',1);return}list();scrollTo(0,0)};
+  H.querySelector('#sv').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='جارٍ الحفظ...';
+   const marks=draft.filter(s=>s.pend||s.s!==s.orig).map(s=>[s.r,s.name,s.s]);
+   try{if(marks.length)await api('att.save',{col:D.col,marks});draft.forEach(s=>{const o=c.students.find(y=>y.r===s.r);o.s=s.s});toast('✓ حُفظ تحضير الفصل في الجدول');list();scrollTo(0,0)}catch(err){toast(err.msg,1);b.disabled=false;cnt()}};
+  scrollTo(0,0)}
+ return {open};
+})();
+(async()=>{if(TOK){try{const r=await api('me');ME=r.user;SHEETS=r.sheets;return shell()}catch(e){}}login()})();
 </script>
 </body>
 </html>
