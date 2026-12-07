@@ -108,6 +108,21 @@ td.sc{font-weight:700;white-space:nowrap;padding:0 10px}
 .savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--navy);color:#fff;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;box-shadow:0 -10px 30px -10px rgba(20,26,60,.5)}
 .savebar span{font-weight:700}.savebar .btn{padding:10px 24px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
+.opt[aria-pressed=true].L{background:#FFF4DC;border-color:var(--yellow);color:var(--navy)}
+.acts{margin-top:18px;background:#fff;border-radius:22px;padding:16px;display:grid;gap:10px;justify-items:center;text-align:center}
+.acts p{margin:0;color:var(--soft);font-weight:700}
+.acts .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn.red{background:var(--red);color:#fff}.btn.wa{background:#0AA4AD;color:#fff}
+.btn.rst{background:#fff;color:var(--red);border:2px solid var(--red)}
+.modal{position:fixed;inset:0;background:rgba(20,26,60,.6);z-index:40;display:grid;place-items:center;padding:16px;overflow:auto}
+.mbox{background:#fff;border-radius:24px;padding:18px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto}
+.mbox h3{margin:0 0 6px;font-size:21px}.mbox .note{color:var(--soft);font-size:14px;margin:6px 0}
+.mrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 2px}
+.mrow b{font-size:16px}.mrow small{display:block;color:var(--soft);font-size:12px}
+.mrow a.go{background:#0AA4AD;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;text-decoration:none;white-space:nowrap}
+.mrow.sent a.go{background:var(--mist);color:var(--soft)}
+.macts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+@media(max-width:560px){.opts{grid-template-columns:repeat(5,minmax(0,1fr))}.opt{font-size:12px;height:52px}}
 </style>
 </head>
 <body>
@@ -181,13 +196,13 @@ async function grid(host){const APP=host||$('#app');if(!SHEETS.length){APP.inner
 const Att=(()=>{
  const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
  const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
- const K={P:['√','حاضر'],A:['x','غائب'],E:['@','بعذر'],R:['ت','عن بعد']};
+ const K={P:['√','حاضر'],A:['x','غائب'],E:['@','بعذر'],R:['ت','عن بعد'],L:['م','متأخر']};
  const today=()=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const n=new Date();return{d:+p.day,m:+p.month,y:parseInt(p.year),wd:n.getDay(),g:{d:n.getDate(),m:n.getMonth()+1,y:n.getFullYear()}}}catch(e){return null}};
  const dl=x=>x?`${x.day?x.day+' ':''}${AR(x.d)} ${HM[x.m-1]||''} ${AR(x.y)}هـ`:'';
  let H=null,D=null;
  async function open(host){H=host;H.innerHTML='<p>جارٍ تحميل جدول التحضير...</p>';await load()}
  async function load(col){try{D=await api('att.load',{today:today(),col:col||0})}catch(e){H.innerHTML=`<div class="card login"><h2>تعذّر فتح التحضير</h2><p>${esc(e.msg)}</p><button class="btn" id="rt">إعادة المحاولة</button></div>`;H.querySelector('#rt').onclick=()=>load(col);return}
-  list()}
+  if(D.lateSym)K.L[0]=D.lateSym;list()}
  const dt=()=>D.dates.find(x=>x.col===D.col);
  function dateBar(){const i=D.dates.findIndex(x=>x.col===D.col),x=dt();
   return `<div class="dbar"><button class="arr" id="dprev" aria-label="اليوم السابق" ${i<=0?'disabled':''}>›</button><div class="dmid"><b>${x?esc(dl(x)):'اختر التاريخ'}${x&&x.col===D.today?'<span class="today">اليوم</span>':''}</b><select id="dsel" aria-label="اختر تاريخ التحضير">${D.col?'':'<option value="">— اختر التاريخ —</option>'}${D.dates.map(y=>`<option value="${y.col}" ${y.col===D.col?'selected':''}>${esc((y.day?y.day+' ':'')+y.label)}${y.col===D.today?' (اليوم)':''}</option>`).join('')}</select></div><button class="arr" id="dnext" aria-label="اليوم التالي" ${i<0||i>=D.dates.length-1?'disabled':''}>‹</button></div>`}
@@ -200,12 +215,29 @@ const Att=(()=>{
   const st=stats();
   H.innerHTML=dateBar()+`<div class="sumrow"><div><b>${AR(st.done)} / ${AR(D.classes.length)}</b><small>فصول محضّرة</small></div><div class="p"><b>${AR(st.p)}</b><small>حاضر</small></div><div class="a"><b>${AR(st.a)}</b><small>غائب</small></div></div>
   <div class="cls">${D.classes.map((c,i)=>{const n=c.students.length,k=c.students.filter(s=>s.s).length,a=c.students.filter(s=>s.s==='A').length;const cls=k===n&&n?'done':k?'part':'';
-   return `<button class="cl ${cls}" data-i="${i}"><b>${esc(c.teacher||'فصل '+AR(i+1))}</b><small>${[c.room&&(/^\d+$/.test(c.room)?'قاعة '+c.room:c.room),c.level&&(/^\d/.test(c.level)?'المستوى '+c.level:c.level),c.stage].filter(Boolean).map(esc).join(' · ')}</small><small>${AR(n)} طالبًا</small><span class="st">${cls==='done'?'✓ تم التحضير':cls==='part'?'بقي '+AR(n-k):'لم يُحضَّر'}</span>${a?`<span class="ab">${AR(a)} غائب</span>`:''}</button>`}).join('')}</div>`;
-  bindDate();H.querySelectorAll('.cl').forEach(b=>b.onclick=()=>klass(+b.dataset.i))}
+   return `<button class="cl ${cls}" data-i="${i}"><b>${esc(c.teacher||'فصل '+AR(i+1))}</b><small>${[c.room&&(/^\d+$/.test(c.room)?'قاعة '+c.room:c.room),c.level&&(/^\d/.test(c.level)?'المستوى '+c.level:c.level),c.stage].filter(Boolean).map(esc).join(' · ')}</small><small>${AR(n)} طالبًا</small><span class="st">${cls==='done'?'✓ تم التحضير':cls==='part'?'بقي '+AR(n-k):'لم يُحضَّر'}</span>${a?`<span class="ab">${AR(a)} غائب</span>`:''}</button>`}).join('')}</div>
+  <div class="acts"><p>${st.done===D.classes.length?'✓ اكتمل تحضير جميع الفصول':'بعد الانتهاء من تحضير جميع الفصول'}</p><div class="row2"><button class="btn g" id="drep">تحميل تقرير الحضور لهذا اليوم</button>${D.full?`<button class="btn ${st.done===D.classes.length?'wa':'g'}" id="wa">إرسال رسائل الغياب (واتساب)</button>`:''}</div></div>`;
+  bindDate();H.querySelectorAll('.cl').forEach(b=>b.onclick=()=>klass(+b.dataset.i));
+  H.querySelector('#drep').onclick=dailyReport;const w=H.querySelector('#wa');if(w)w.onclick=waList}
+ function libRep(){return window.GharsRep?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../assets/att-report.js?v=1';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+ async function dailyReport(e){const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='جارٍ تجهيز التقرير...';
+  try{await libRep();const x=dt();await GharsRep.pdf(GharsRep.dailyHTML(D,{title:D.dailyTitle||'تقرير الحضور اليومي',dateText:dl(x),by:ME.name}),'تقرير-الحضور-'+(x?x.label.replace(/\//g,'-'):''))}catch(err){toast('تعذّر تجهيز التقرير، حاول مرة أخرى',1)}b.disabled=false;b.textContent=t}
+ function modal(html){const m=el('div','modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.remove()});return m}
+ async function waList(){const m=modal('<p>جارٍ تجهيز قائمة الغائبين...</p>');let r;try{r=await api('att.absent',{col:D.col})}catch(e){m.querySelector('.mbox').innerHTML=`<h3>تعذّر التجهيز</h3><p>${esc(e.msg)}</p><div class="macts"><button class="btn g" data-x>إغلاق</button></div>`;m.querySelector('[data-x]').onclick=()=>m.remove();return}
+  const KEY='ghars_wa_'+D.col+'_'+(dt()||{}).label;let sent={};try{sent=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  const notDone=D.classes.length-stats().done,KN={single:'مفرد',dual:'مثنى',plural:'جمع'};
+  m.querySelector('.mbox').innerHTML=`<h3>رسائل الغياب — ${esc(dl(dt()))}</h3>
+   ${notDone?`<div class="warn">تنبيه: ${AR(notDone)} من الفصول لم يكتمل تحضيرها بعد.</div>`:''}
+   <p class="note">تُفتح كل رسالة في واتساب جاهزة، اضغط «إرسال» داخل واتساب. تأكد أن واتساب على هذا الجهاز مسجّل برقم البرنامج <b dir="ltr">+${esc(r.sender||'')}</b>.</p>
+   ${r.groups.length?r.groups.map((g,i)=>`<div class="mrow ${sent[g.phone]?'sent':''}" data-i="${i}"><div><b>${g.names.map(esc).join(' و ')}</b><small>${esc(g.teacher||'')} · ${KN[g.kind]}</small></div><a class="go" href="https://wa.me/${g.phone}?text=${encodeURIComponent(r.msg[g.kind]||'')}" target="_blank" rel="noopener">${sent[g.phone]?'✓ أُرسلت':'إرسال'}</a></div>`).join(''):'<p>لا يوجد غائبون في هذا اليوم.</p>'}
+   ${r.nophone.length?`<p class="note">بلا رقم جوال: ${r.nophone.map(esc).join('، ')}</p>`:''}
+   <div class="macts"><button class="btn g" data-x>إغلاق</button></div>`;
+  m.querySelector('[data-x]').onclick=()=>m.remove();
+  m.querySelectorAll('.mrow a.go').forEach(a=>a.addEventListener('click',()=>{const row=a.closest('.mrow'),g=r.groups[+row.dataset.i];sent[g.phone]=1;try{localStorage.setItem(KEY,JSON.stringify(sent))}catch(e){}row.classList.add('sent');a.textContent='✓ أُرسلت'}))}
  function klass(i){const c=D.classes[i],x=dt();
   const draft=c.students.map(s=>({r:s.r,name:s.name,s:s.s||'P',pend:!s.s,orig:s.s}));
   const dirty=()=>draft.some(s=>s.pend||s.s!==s.orig);
-  H.innerHTML=`<div class="chd"><button class="btn g" id="bk">→ الفصول</button><h3>${esc(c.teacher||'')}<small>${esc([c.room&&(/^\d+$/.test(c.room)?'قاعة '+c.room:c.room),c.level&&(/^\d/.test(c.level)?'المستوى '+c.level:c.level)].filter(Boolean).join(' · '))} — ${esc(dl(x))}</small></h3><button class="btn g" id="allp">الكل حاضر</button></div><div class="kids"></div><div class="savebar"><span id="cnt"></span><button class="btn" id="sv">حفظ التحضير</button></div>`;
+  H.innerHTML=`<div class="chd"><button class="btn g" id="bk">→ الفصول</button><h3>${esc(c.teacher||'')}<small>${esc([c.room&&(/^\d+$/.test(c.room)?'قاعة '+c.room:c.room),c.level&&(/^\d/.test(c.level)?'المستوى '+c.level:c.level)].filter(Boolean).join(' · '))} — ${esc(dl(x))}</small></h3><button class="btn g" id="allp">الكل حاضر</button></div><div class="kids"></div><div class="savebar"><span id="cnt"></span><button class="btn" id="sv">حفظ التحضير</button>${c.students.some(s=>s.s)?'<button class="btn rst" id="rst">إعادة التحضير</button>':''}</div>`;
   const KD=H.querySelector('.kids');
   const cnt=()=>{const a=draft.filter(s=>s.s==='A').length,p=draft.filter(s=>s.s==='P'||s.s==='R').length,e=draft.filter(s=>s.s==='E').length;H.querySelector('#cnt').textContent=`حاضر ${AR(p)} · غائب ${AR(a)}${e?' · بعذر '+AR(e):''}`;H.querySelector('#sv').textContent=draft.some(s=>s.orig)?'حفظ التعديلات':'اعتماد التحضير'};
   const paint=(row,s)=>{row.classList.toggle('pend',s.pend);const sm=row.querySelector('.kn small');if(sm&&!s.pend)sm.remove();row.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k===s.s))};
@@ -214,9 +246,11 @@ const Att=(()=>{
   cnt();
   H.querySelector('#allp').onclick=()=>{draft.forEach((s,j)=>{s.s='P';s.pend=false;paint(KD.children[j],s)});cnt()};
   const bk=H.querySelector('#bk');bk.onclick=()=>{if(dirty()&&!bk.dataset.sure){bk.dataset.sure=1;toast('لم تحفظ التحضير بعد — اضغط «الفصول» مرة أخرى للخروج دون حفظ',1);return}list();scrollTo(0,0)};
+  const rs=H.querySelector('#rst');if(rs)rs.onclick=async()=>{if(!rs.dataset.sure){rs.dataset.sure=1;rs.textContent='اضغط مرة أخرى للتأكيد';toast('سيُمسح تحضير هذا الفصل لهذا اليوم من الجدول لتعيده من جديد',1);return}
+   rs.disabled=true;rs.textContent='جارٍ المسح...';try{await api('att.save',{col:D.col,today:today(),marks:c.students.filter(s=>s.s).map(s=>[s.r,s.name,''])});c.students.forEach(s=>s.s='');toast('تم مسح التحضير، ابدأ من جديد');klass(i)}catch(err){toast(err.msg,1);rs.disabled=false;rs.textContent='إعادة التحضير'}};
   H.querySelector('#sv').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='جارٍ الحفظ...';
    const marks=draft.filter(s=>s.pend||s.s!==s.orig).map(s=>[s.r,s.name,s.s]);
-   try{if(marks.length)await api('att.save',{col:D.col,marks});draft.forEach(s=>{const o=c.students.find(y=>y.r===s.r);o.s=s.s});toast('✓ حُفظ تحضير الفصل في الجدول');list();scrollTo(0,0)}catch(err){toast(err.msg,1);b.disabled=false;cnt()}};
+   try{if(marks.length)await api('att.save',{col:D.col,today:today(),marks});draft.forEach(s=>{const o=c.students.find(y=>y.r===s.r);o.s=s.s});toast('✓ حُفظ تحضير الفصل في الجدول');list();scrollTo(0,0)}catch(err){toast(err.msg,1);b.disabled=false;cnt()}};
   scrollTo(0,0)}
  return {open};
 })();

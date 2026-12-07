@@ -42,6 +42,11 @@
    "show": true
   },
   {
+   "label": "التقارير",
+   "href": "reports.html",
+   "show": true
+  },
+  {
    "label": "الألعاب",
    "href": "games/index.html?v=10",
    "show": true

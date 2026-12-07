@@ -36,6 +36,7 @@ function shell(C,title,body){
  D.querySelectorAll('[data-lb]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const d=D.createElement('div');d.className='lb';d.innerHTML='<img src="'+a.href+'" alt="">';d.onclick=()=>d.remove();D.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){d.remove();D.removeEventListener('keydown',k)}});B.appendChild(d)}));
  if(PV){D.querySelectorAll('[data-count]').forEach(b=>b.textContent=ar(b.dataset.count));pvMark(C)}else{const m=D.createElement('script');m.src=R+'assets/motion.js?v='+C.v;B.appendChild(m)}
  if(PG==='level'){if(window.tilawaMount)window.tilawaMount();else{const g=D.createElement('script');g.src=R+'assets/gros.js?v=2';const go=()=>{try{Gros.injectCSS()}catch(e){}const h=D.createElement('script');h.src=R+'assets/tilawa.js?v=1';B.appendChild(h)};g.onload=go;g.onerror=go;B.appendChild(g)}}
+ if(PG==='reports'){window.GHARS_API=C.letters;const a=D.createElement('script');a.src=R+'assets/att-report.js?v=1';a.onload=()=>{const h=D.createElement('script');h.src=R+'assets/reports.js?v=1';B.appendChild(h)};B.appendChild(a)}
  if(window.grosHomeMount)window.grosHomeMount();else if(PG==='home'||PG==='gros'){const g=D.createElement('script');g.src=R+'assets/gros.js?v=2';g.onload=()=>{const h=D.createElement('script');h.src=R+'assets/gros-home.js?v=4';B.appendChild(h)};B.appendChild(g)}}
 const lvCards=(C,big)=>C.levels.filter(L=>L.show!==false).map(L=>`<a class="lv c-${esc(L.color)}" href="${R}level-${L.n}.html"><span class="num">${ar(L.n)}</span><b>${esc(L.name)}</b><span>${esc(L.stage)}</span></a>`).join('');
 const SEC={
@@ -56,6 +57,7 @@ function render(C){
  const S=C.site;
  if(PG==='home'){const cta=`<div class="cta">${S.cta.map(b=>`<a class="btn ${esc(b.style)}" href="${esc(href(b.href))}"${ext(b.href)}>${esc(b.label)}</a>`).join('')}</div>`;
   shell(C,'الرئيسية',hero(`${esc(S.titlePre)} <span>${esc(S.name)}</span>`,`${esc(S.slogan)}<br><small>${esc(S.intro)}</small>`,false,cta,` data-gros="${esc(S.gros||'left')}"${S.grosSize?` style="--gw:${+S.grosSize}px"`:''}`)+C.home.map((s,i)=>s.show!==false&&SEC[s.type]?secOpt(SEC[s.type](s,C),s,i):'').join(''));return}
+ if(PG==='reports'){shell(C,'التقارير',hero('التقارير','تقارير أبنائكم في برنامج غرس في مكان واحد',true)+'<section class="sec"><div class="wrap" id="repPage"></div></section>');return}
  if(PG==='gros'){shell(C,'تعرّف على غروس',hero('تعرّف على غروس','الغرسة التي تكبر مع كل نجمة',true)+'<section class="sec"><div class="wrap" id="grosPage"></div></section>');return}
  if(PG==='levels'){shell(C,'المستويات',hero(esc(C.levelsPage.title),esc(C.levelsPage.sub),true)+`<section class="sec"><div class="wrap"><div class="lvs big">${lvCards(C)}</div></div></section>`);return}
  if(PG==='level'){const L=C.levels.find(x=>x.n==B.dataset.n);if(!L)return notFound(C);
