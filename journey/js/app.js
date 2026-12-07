@@ -91,7 +91,7 @@ function welcome() {
    <p>هيّا نبدأ رحلتنا مع الحروف! كل درس يسقي غرستك ويكبّرها.</p><button class="btn y wide" type="button">هيّا نبدأ!</button></div>`;
   document.body.appendChild(m); const b = m.querySelector('.btn'); b.focus();
   b.onclick = () => { A.unlock(); m.remove(); R.go('#/lesson/1-1-1'); };
-  setTimeout(() => A.play('voice/hello.mp3'), 300);
+  setTimeout(() => A.play('voice/hello2.mp3'), 300);
 }
 
 init();
