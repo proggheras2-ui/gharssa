@@ -39,6 +39,18 @@
   "matchPicture": [
    "طابق كل حرف بصورته",
    "voice/t_match_p.mp3"
+  ],
+  "odd": [
+   "ابحث عن الحرف المختلف",
+   "voice/t_odd.mp3"
+  ],
+  "dots": [
+   "كم نقطة في هذا الحرف؟ وأين مكانها؟",
+   "voice/t_dots.mp3"
+  ],
+  "trace": [
+   "اكتب الحرف بإصبعك، وابدأ من الدائرة الصفراء",
+   "voice/t_trace.mp3"
   ]
  },
  "voice": {
@@ -69,11 +81,106 @@
   "start": [
    "هيّا نبدأ!",
    "voice/start.mp3"
+  ],
+  "watered": [
+   "سقيت غرستك اليوم!",
+   "voice/watered.mp3"
+  ],
+  "thirsty": [
+   "غرستك عطشانة! اسقها بدرس واحد",
+   "voice/thirsty.mp3"
+  ],
+  "cloud": [
+   "غيمة المطر سقت غرستك أمس!",
+   "voice/cloud.mp3"
+  ],
+  "leavesOut": [
+   "سقطت أوراقك! لنجمعها بتدريب قصير",
+   "voice/leavesOut.mp3"
+  ],
+  "leavesBack": [
+   "رائع! عادت أوراقك، هيّا نكمل",
+   "voice/leavesBack.mp3"
+  ],
+  "fruits": [
+   "ربحت ثماراً! أحسنت",
+   "voice/fruits.mp3"
+  ],
+  "quest": [
+   "أكملت مهمة! أحسنت",
+   "voice/quest.mp3"
+  ],
+  "goalAsk": [
+   "كم يوماً ستسقي غرستك؟",
+   "voice/goalAsk.mp3"
+  ],
+  "goalOk": [
+   "من يلتزم بهدف يُكمل رحلته أكثر!",
+   "voice/goalOk.mp3"
+  ],
+  "save": [
+   "اطلب من والديك حفظ تقدّمك حتى لا يضيع",
+   "voice/save.mp3"
+  ],
+  "grow": [
+   "ما شاء الله! كبرت غرستك!",
+   "voice/grow.mp3"
+  ],
+  "streakDay": [
+   "أحسنت! أيام سقاية متتالية!",
+   "voice/streakDay.mp3"
+  ],
+  "practiceHard": [
+   "هيّا نتدرّب على حروفك الصعبة",
+   "voice/practiceHard.mp3"
+  ],
+  "testPass": [
+   "رائع! اجتزت اختبار الوحدة!",
+   "voice/testPass.mp3"
+  ],
+  "testFail": [
+   "حاول مرة أخرى، أنت قادر!",
+   "voice/testFail.mp3"
+  ],
+  "lettersTap": [
+   "إلمس أي حرف لتسمعه",
+   "voice/lettersTap.mp3"
+  ],
+  "guide": [
+   "تعرّف على حروف هذه الوحدة",
+   "voice/guide.mp3"
+  ],
+  "unitDone": [
+   "أنهيت الوحدة! أحسنت",
+   "voice/unitDone.mp3"
   ]
  },
  "pathHello": [
   "هيّا نتعلّم حرفًا جديدًا!",
   "غرستك تنتظر قطرات اليوم 💧",
   "درس واحد يسقي غرستك!"
+ ],
+ "dots": {
+  "n": [
+   "بلا نقاط",
+   "نقطة",
+   "نقطتان",
+   "ثلاث نقاط"
+  ],
+  "audio": [
+   "dots/d0.mp3",
+   "dots/d1.mp3",
+   "dots/d2.mp3",
+   "dots/d3.mp3"
+  ],
+  "pos": {
+   "above": "فوق",
+   "below": "تحت"
+  }
+ },
+ "notify": [
+  "غرسة {الاسم} عطشانة 💧 درس واحد يسقيها!",
+  "غروس ينتظرك بحرف جديد اليوم 🌱",
+  "٣ دقائق فقط وتبقى السلسلة: {n} أيام سقاية!"
  ]
 }

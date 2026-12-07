@@ -24,7 +24,7 @@ function load(path) {
   }
   return bufs.get(path);
 }
-export function preload(paths) { return Promise.all([...new Set(paths.filter(p => typeof p === 'string'))].map(p => load(p).catch(() => null))); }
+export function preload(paths) { return Promise.all([...new Set(paths.map(p => p && typeof p === 'object' ? p.path : p).filter(p => typeof p === 'string'))].map(p => load(p).catch(() => null))); }
 
 export function stop() {
   tok++;

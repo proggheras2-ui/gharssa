@@ -1,12 +1,15 @@
 // نقطة البداية: تحميل البيانات، والهيكل، والتنقل
-import { loadData, findNode, CUR, status } from './curriculum.js';
-import { load, child, save, account, complete } from './state.js';
+import { loadData, findNode, CUR, status, LET, V, VT, allNodes } from './curriculum.js';
+import { load, roll, child, save, account, complete, stageOf, debugOn, dayOffset, wateredToday, resetChild, dayKey } from './state.js';
 import * as R from './router.js';
 import { renderPath, counters, bindTips } from './path.js';
-import { build, run } from './lesson-engine.js';
+import { build, run, loadTrace } from './lesson-engine.js';
 import { celebrate } from './end.js';
+import { quests } from './rewards.js';
+import * as P from './pages.js';
+import * as M from './mastery.js';
 import * as A from './audio.js';
-import { el, esc, $, gros, ICON, toast } from './ui.js';
+import { el, esc, ar, $, gros, ICON, toast } from './ui.js';
 
 const NAV = [['path', 'الطريق', ICON.path], ['letters', 'حروفي', ICON.letters], ['quests', 'المهام', ICON.quest], ['shop', 'السلة', ICON.shop], ['profile', 'ملفي', ICON.me]];
 let main, side;
@@ -22,66 +25,82 @@ function shell() {
 }
 function refreshTop() {
   const c = $('.cnts'); c.innerHTML = counters(); bindTips(c);
-  const acc = account();
+  const acc = account(); const qs = quests();
   side.innerHTML = `<div class="card"><div class="cnts" style="margin:0;justify-content:space-between">${counters()}</div></div>
-    <div class="card"><h3>مهام اليوم</h3><p>ثلاث مهام تتجدد كل يوم وتربح بها الثمار. قريباً!</p></div>
-    ${acc ? '' : `<div class="card"><h3>احفظ تقدّمك</h3><p>سجّل دخولك في موقع غرس ليُحفظ تقدّم طفلك باسمه ويكمل من أي جهاز.</p><a class="btn y wide" href="../games/index.html">احفظ تقدّمي</a></div>`}`;
-  bindTips(side);
+    <div class="card"><h3>مهام اليوم</h3>${qs.map(q => `<div style="margin-top:8px"><b style="font-size:15px">${q.ic} ${esc(q.t)}</b><div class="qbar"><i style="--w:${Math.round(q.n / q.goal * 100)}%"></i><span>${ar(q.n)} / ${ar(q.goal)}</span></div></div>`).join('')}
+    <button class="btn w wide" type="button" data-q style="margin-top:12px;min-height:46px;font-size:17px">كل المهام</button></div>
+    ${acc ? '' : `<div class="card"><h3>احفظ تقدّمك</h3><p>سجّل دخولك في موقع غرس ليُحفظ تقدّم طفلك باسمه ويكمل من أي جهاز.</p><a class="btn y wide" href="../games/index.html?acc=1">احفظ تقدّمي</a></div>`}`;
+  bindTips(side); side.querySelector('[data-q]').onclick = () => R.go('#/quests');
 }
 function setNav(k) { document.querySelectorAll('[data-nav]').forEach(b => { if (b.dataset.nav === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+function hideFab() { const f = $('.fab'); if (f) f.hidden = true; }
 
-function viewPath(opts) {
-  setNav('path'); refreshTop(); main.dataset.view = 'path';
-  renderPath(main, opts || {});
-}
+function view(k, fn) { setNav(k); refreshTop(); main.dataset.view = k; hideFab(); fn(); scrollTo(0, 0); }
+function viewPath(opts) { setNav('path'); refreshTop(); main.dataset.view = 'path'; renderPath(main, opts || {}); }
+function shop() { refreshTop(); P.shopPage(main, shop); }
 
-function viewSoon(k) {
-  setNav(k); refreshTop(); main.dataset.view = k; const f = $('.fab'); if (f) f.hidden = true;
-  const T = { letters: 'حروفي', quests: 'المهام', shop: 'سلة غرس', profile: 'ملفي' };
-  main.innerHTML = `<div class="soon"><div class="g">${gros(7, 'think')}</div><h2>${T[k]}</h2><p>غروس يجهّز هذه الصفحة.. قريباً إن شاء الله!</p><button class="btn" type="button">ارجع إلى الطريق</button></div>`;
-  main.querySelector('.btn').onclick = () => R.go('#/path');
-  scrollTo(0, 0);
-}
-
-async function startLesson(node, { jump } = {}) {
-  if (!node) return R.go('#/path', true);
-  const plan = build(node);
+async function startPlan(plan, { jump } = {}) {
   R.setGuard(() => run.exit && run.exit());
   const r = await run(plan, {});
   R.setGuard(null);
   let unlocked = false;
   if (r.completed) {
     const e = await celebrate(plan, r); unlocked = e.unlocked;
-    if (jump && unlocked) node.unit.nodes.forEach(n => complete(n.id));
+    if (jump && unlocked) plan.node.unit.nodes.forEach(n => complete(n.id));
   }
-  history.replaceState(null, '', '#/path');
-  viewPath({ justDone: unlocked });
+  const back = plan.node && plan.node.id ? '#/path' : '#/letters';
+  history.replaceState(null, '', back);
+  if (back === '#/path') viewPath({ justDone: unlocked }); else R.resolve();
 }
 
 async function init() {
   shell();
-  try { await loadData(); } catch (e) { main.innerHTML = '<div class="soon"><h2>تعذّر التحميل</h2><p>تأكّد من الإنترنت ثم حدّث الصفحة.</p></div>'; return; }
-  load();
+  try { await Promise.all([loadData(), loadTrace()]); } catch (e) { main.innerHTML = '<div class="soon"><h2>تعذّر التحميل</h2><p>تأكّد من الإنترنت ثم حدّث الصفحة.</p></div>'; return; }
+  load(); const ev = roll(); quests();
   const s = child();
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('reduce');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || (window.__jSettings && window.__jSettings.reduceMotion)) document.documentElement.classList.add('reduce');
   R.on(/^#\/path$/, () => viewPath());
   R.on(/^#\/lesson\/([\w-]+)$/, id => {
     const n = findNode(id);
     if (!n) return R.go('#/path', true);
     if (status(n) === 'locked') { toast('أكمل الدروس قبلها أولاً'); return R.go('#/path', true); }
-    startLesson(n);
+    startPlan(build(n));
   });
   R.on(/^#\/jump\/([\w-]+)$/, uid => {
     const u = CUR.levels.flatMap(L => L.units || []).find(x => x.id === uid); if (!u) return R.go('#/path', true);
-    const t = findNode(u.nodes[u.nodes.length - 1].id);
-    startLesson(t, { jump: true });
+    startPlan(build(findNode(u.nodes[u.nodes.length - 1].id)), { jump: true });
   });
-  R.on(/^#\/(letters|quests|shop|profile)$/, k => viewSoon(k));
+  R.on(/^#\/practice\/hard$/, () => {
+    const hard = M.hard(); if (!hard.length) { toast('أكمل درساً أولاً'); return R.go('#/letters', true); }
+    A.play(V('practiceHard')); startPlan(build({ type: 'hard', items: hard }));
+  });
+  R.on(/^#\/practice\/letter\/(.+)$/, L => { L = decodeURIComponent(L); if (!LET[L]) return R.go('#/letters', true); startPlan(build({ type: 'letter', items: [L] })); });
+  R.on(/^#\/letters$/, () => view('letters', () => P.lettersPage(main, h => R.go(h))));
+  R.on(/^#\/quests$/, () => view('quests', () => P.questsPage(main)));
+  R.on(/^#\/shop$/, () => view('shop', shop));
+  R.on(/^#\/profile$/, () => view('profile', () => P.profilePage(main)));
+  R.on(/^#\/guide\/([\w-]+)$/, uid => view('path', () => P.guidePage(main, uid, h => R.go(h))));
   $('.loading').remove();
-  // أول زيارة: يبدأ الدرس الأول مباشرة بعد ترحيب غروس (التهيئة الكاملة في المرحلة ٣)
-  if (!s.completed.length && !location.hash.startsWith('#/lesson')) { viewPath(); welcome(); history.replaceState(null, '', '#/path'); }
-  else R.resolve();
+  if (debugOn) debugPanel();
+  // أول زيارة: ترحيب غروس ثم الدرس الأول مباشرة (التهيئة الكاملة في المرحلة ٣)
+  if (!s.completed.length && !s.lessonsDone && !/^#\/(lesson|practice)/.test(location.hash)) { viewPath(); welcome(); history.replaceState(null, '', '#/path'); }
+  else { R.resolve(); dayNotice(ev); }
   window.addEventListener('storage', e => { if (e.key === 'ghars_acc' || e.key === 'ghars_acc_tok') location.reload(); });
+}
+
+// عند الفتح: غيمة المطر سقت غرستك، أو غرستك عطشانة
+function dayNotice(ev) {
+  const c = child(); const t = dayKey();
+  if (c.streak.seen === t || wateredToday()) return;
+  let txt = '', mood = 'idle', k = '';
+  if (ev.clouds) { txt = VT('cloud'); mood = 'joy'; k = 'cloud'; }
+  else if (c.streak.wilted) { txt = VT('thirsty'); mood = 'sad'; k = 'thirsty'; }
+  if (!txt) return;
+  c.streak.seen = t; save();
+  const m = el('div', 'modal'); m.setAttribute('role', 'dialog');
+  m.innerHTML = `<div class="box"><div class="g${k === 'thirsty' ? ' wilt' : ''}" style="width:160px;margin-top:-90px">${gros(stageOf(c.drops.total).n, mood)}</div><h3>${esc(txt)}</h3>${k === 'cloud' ? `<p>☁️ بقي معك ${ar(c.clouds)} ${c.clouds === 1 ? 'غيمة' : 'غيوم'}</p>` : '<p>غرستك لا تموت أبداً، درس واحد يعيدها خضراء.</p>'}<button class="btn wide" type="button">${k === 'cloud' ? 'رائع!' : 'هيّا نسقيها 💧'}</button></div>`;
+  document.body.appendChild(m); const b = m.querySelector('.btn'); b.focus(); b.onclick = () => m.remove();
+  setTimeout(() => A.play(V(k)), 300);
 }
 
 function welcome() {
@@ -92,6 +111,27 @@ function welcome() {
   document.body.appendChild(m); const b = m.querySelector('.btn'); b.focus();
   b.onclick = () => { A.unlock(); m.remove(); R.go('#/lesson/1-1-1'); };
   setTimeout(() => A.play('voice/hello2.mp3'), 300);
+}
+
+// أداة الاختبار المخفية: ?debug=1
+function debugPanel() {
+  const d = el('div', 'dbg min'); const off = dayOffset();
+  d.innerHTML = `<span class="t">🛠 اختبار · اليوم ${off >= 0 ? '+' : ''}${off}</span>
+   <button data-a="d1">التاريخ +١ يوم</button><button data-a="d-1">التاريخ −١ يوم</button><button data-a="d0">التاريخ اليوم</button>
+   <button data-a="f">+١٠٠ ثمرة</button><button data-a="drops">+١٠٠ قطرة</button><button data-a="l0">الأوراق = ٠</button>
+   <button data-a="u">فتح المستوى الأول</button><button data-a="m">إتقان عشوائي للحروف</button><button data-a="r">مسح التقدّم</button>`;
+  document.body.appendChild(d);
+  d.querySelector('.t').onclick = () => d.classList.toggle('min');
+  d.onclick = e => {
+    const a = e.target.dataset.a; if (!a) return; const c = child();
+    const setOff = v => { try { localStorage.setItem('ghars-journey-dbg', v); } catch (er) { } };
+    if (a === 'd1') setOff(off + 1); if (a === 'd-1') setOff(off - 1); if (a === 'd0') setOff(0);
+    if (a === 'f') c.fruits += 100; if (a === 'drops') { c.drops.total += 100; c.drops.today += 100; } if (a === 'l0') c.leaves = 0;
+    if (a === 'u') { allNodes().forEach(n => { if (n.level.id === 1) complete(n.id); }); CUR.levels[0].units.forEach(u => u.items.forEach(L => { M.markIntro(L); M.record(L, true); })); }
+    if (a === 'm') CUR.levels[0].units.flatMap(u => u.items).forEach(L => { for (let i = 0; i < (Math.random() * 10 | 0); i++) M.record(L, Math.random() > .3); M.markIntro(L); });
+    if (a === 'r') { resetChild(); setOff(0); }
+    save(); location.reload();
+  };
 }
 
 init();

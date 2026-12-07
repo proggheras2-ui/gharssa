@@ -20,8 +20,8 @@ export function tipFor(k) {
   const c = child(), st = stageOf(c.drops.total), s = streakNow();
   return {
     stage: ['مرحلة الغرسة: ' + st.name, st.next == null ? 'ما شاء الله! غرستك شجرة التفاح.' : `معك ${ar(c.drops.total)} قطرة. باقي ${ar(st.next - c.drops.total)} قطرة لتصير ${st.nextName}.`],
-    streak: ['أيام السقاية: ' + ar(s), s ? `اسقِ غرستك اليوم بدرس واحد لتصير ${ar(s + (wateredToday() ? 0 : 1))}!` : 'أكمل درساً اليوم لتبدأ سلسلة السقاية!'],
-    fruits: ['الثمار: ' + ar(c.fruits), 'اجمع الثمار من سلال الطريق، واصرفها قريباً في سلة غرس.'],
+    streak: ['أيام السقاية: ' + ar(s) + (c.clouds ? ' · ☁️ ' + ar(c.clouds) : ''), s ? `اسقِ غرستك اليوم بدرس واحد لتصير ${ar(s + (wateredToday() ? 0 : 1))}!` : 'أكمل درساً اليوم لتبدأ سلسلة السقاية!'],
+    fruits: ['الثمار: ' + ar(c.fruits), 'اجمع الثمار من المهام وسلال الطريق، واصرفها في سلة غرس.'],
     leaves: ['الأوراق: ' + ar(c.leaves), 'كل خطأ يُسقط ورقة، وتعود ورقة كل ساعة، وتمتلئ كلها كل يوم.']
   }[k];
 }
@@ -93,7 +93,8 @@ function placeGros(main, cur) {
     else if (!u.classList.contains('locked')) { row = road.querySelectorAll('.nrow')[3]; mood = 'joy'; }
     if (!row) return;
     const off = offOf(row.querySelector('.node'));
-    const g = el('div', 'gros-side', gros(stageOf(child().drops.total).n, mood));
+    const wil = child().streak.wilted && !wateredToday();
+    const g = el('div', 'gros-side' + (wil ? ' wilt' : ''), gros(stageOf(child().drops.total).n, wil ? 'sad' : mood));
     const side = off > 0 ? 'left' : 'right'; g.style[side] = 'calc(50% - 165px)'; g.style.top = (row.offsetTop - 40) + 'px';
     if (off === 0) { g.style.right = 'auto'; g.style.left = 'calc(50% - 175px)'; }
     road.appendChild(g);
@@ -116,7 +117,7 @@ function bindNodes(main) {
     const op = p.querySelector('[data-open]'); if (op) op.onclick = () => openChest(n);
     setTimeout(() => addEventListener('click', function f(ev) { if (!p.contains(ev.target)) { p.remove(); removeEventListener('click', f); } }), 0);
   });
-  main.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => toast('دليل الوحدة قادم قريباً'));
+  main.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => location.hash = '#/guide/' + b.dataset.guide);
   main.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => location.hash = '#/jump/' + b.dataset.jump);
 }
 

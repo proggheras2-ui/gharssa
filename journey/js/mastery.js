@@ -29,3 +29,11 @@ export function weakest(pool, n) {
   return pool.filter(L => get(L)).sort((a, b) => strength(a) - strength(b)).slice(0, n);
 }
 export const learned = () => Object.keys(child().mastery);
+export const MASTERED = 80;
+export const masteredCount = () => Object.keys(child().mastery).filter(L => strength(L) >= MASTERED).length;
+// حروفي الصعبة = أضعف ٤ حروف تعلّمها الطفل، وما حان موعد مراجعته
+export function hard(n = 4) {
+  const ls = Object.keys(child().mastery);
+  const due = ls.filter(L => { const m = get(L); const d = m.last ? dayDiff(m.last, dayKey()) : 0; return d >= STEPS[Math.min(m.step || 0, STEPS.length - 1)]; });
+  return [...new Set([...ls.sort((a, b) => strength(a) - strength(b)).slice(0, n), ...due])].slice(0, Math.max(n, 2));
+}

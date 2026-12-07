@@ -36,3 +36,7 @@ export function nodeTitle(n) {
   return T[n.type];
 }
 export const disp = L => L === 'ه' ? 'هـ' : L;
+
+// جملة غروس: الملف المسجّل، وقارئ المتصفح احتياطاً إن لم يوجد
+export const V = k => MSG.voice[k] ? { path: MSG.voice[k][1], tts: MSG.voice[k][0] } : null;
+export const VT = k => MSG.voice[k] ? MSG.voice[k][0] : '';

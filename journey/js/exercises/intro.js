@@ -11,7 +11,7 @@ export function render(item, api) {
   const card = el('button', 'intro');
   card.type = 'button'; card.setAttribute('aria-label', 'اسمع حرف ' + d.name + ' مرة أخرى');
   card.innerHTML = `<span class="L">${esc(api.disp(item.L))}</span><span class="nm">${esc(d.name)}</span>` +
-    (d.wordStarts ? `<span class="wd"><img src="assets/img/${d.wordImage}" alt=""><span>${word}</span></span>` : '') + '<span class="hint">المس البطاقة لتسمع مرة أخرى</span>';
+    (d.wordStarts ? `<span class="wd"><img src="assets/img/${d.wordImage}" alt=""><span>${word}</span></span>` : '') + '<span class="hint">إلمس البطاقة لتسمع مرة أخرى</span>';
   const seq = [d.audioName, d.wordStarts ? d.wordAudio : null].filter(Boolean);
   card.onclick = () => api.play(seq);
   api.body.append(head(api, title, [tAudio, ...seq]), card);
