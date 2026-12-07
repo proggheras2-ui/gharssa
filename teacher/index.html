@@ -123,6 +123,7 @@ td.sc{font-weight:700;white-space:nowrap;padding:0 10px}
 .mrow.sent a.go{background:var(--mist);color:var(--soft)}
 .macts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 @media(max-width:560px){.opts{grid-template-columns:repeat(5,minmax(0,1fr))}.opt{font-size:12px;height:52px}}
+.rem{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;font-size:15px;color:var(--soft);margin-top:10px;cursor:pointer}.rem input{width:20px;height:20px;accent-color:var(--sky)}
 </style>
 </head>
 <body>
@@ -142,19 +143,21 @@ function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'
 async function api(a,d={}){let r;try{r=await fetch(API_URL,{method:'POST',body:JSON.stringify({a,tok:TOK,...d})}).then(x=>x.json())}catch(e){throw Object.assign(new Error('net'),{msg:'تعذّر الاتصال، تحقّق من الإنترنت'})}
  if(!r.ok){const e=new Error(r.error);e.msg=ERR[r.error]||'حدث خطأ';if(r.error==='auth'){TOK='';login(e.msg)}throw e}return r}
 function login(msg){$('#app').innerHTML=`<div class="card login"><h2>أدخل رمزك</h2><p>اكتب رمز الدخول الذي أعطاك إياه مدير البرنامج</p>
-<div class="pins">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم ${i+1}" autocomplete="off">`).join('')}</div><div class="err" role="alert">${esc(msg||'')}</div><button class="btn" id="go">دخول</button></div>`;
+<div class="pins">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم ${i+1}" autocomplete="off">`).join('')}</div><label class="rem"><input type="checkbox" id="rem" ${savedPin()!==null?'':'checked'}> حفظ الرمز على هذا الجوال (لا أحتاج إدخاله كل مرة)</label><div class="err" role="alert">${esc(msg||'')}</div><button class="btn" id="go">دخول</button></div>`;
  const ins=[...document.querySelectorAll('.pins input')];const norm=v=>v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
- const go=async()=>{const pin=ins.map(i=>i.value).join('');if(pin.length<6){$('.err').textContent='اكتب الرمز كاملًا';return}$('.err').textContent='جارٍ الدخول...';
-  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({a:'pinlogin',pin})}).then(x=>x.json()).catch(()=>({ok:false,error:'net'}));if(!r.ok)throw Object.assign(new Error(r.error),{msg:r.error==='auth'?'الخادم لم يُحدَّث بعد: انشر «إصدار جديد» من Api.gs':r.error==='net'?'تعذّر الاتصال، تحقّق من الإنترنت':(ERR[r.error]||'حدث خطأ')});TOK=r.tok;try{sessionStorage.setItem('ghars_ttok',TOK)}catch(e){}ME=r.user;SHEETS=r.sheets;shell()}catch(e){$('.err').textContent=e.msg;ins.forEach(i=>i.value='');ins[0].focus()}};
+ const go=async(auto)=>{const pin=typeof auto==='string'?auto:ins.map(i=>i.value).join('');if(pin.length<6){$('.err').textContent='اكتب الرمز كاملًا';return}$('.err').textContent='جارٍ الدخول...';
+  try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({a:'pinlogin',pin})}).then(x=>x.json()).catch(()=>({ok:false,error:'net'}));if(!r.ok)throw Object.assign(new Error(r.error),{msg:r.error==='auth'?'الخادم لم يُحدَّث بعد: انشر «إصدار جديد» من Api.gs':r.error==='net'?'تعذّر الاتصال، تحقّق من الإنترنت':(ERR[r.error]||'حدث خطأ')});TOK=r.tok;try{sessionStorage.setItem('ghars_ttok',TOK);if(typeof auto==='string'||$('#rem').checked)localStorage.setItem('ghars_tpin',btoa(pin));else localStorage.removeItem('ghars_tpin')}catch(e){}ME=r.user;SHEETS=r.sheets;shell()}catch(e){if(typeof auto==='string'&&e.message!=='net'){try{localStorage.removeItem('ghars_tpin')}catch(x){}}$('.err').textContent=e.msg;ins.forEach(i=>i.value='');ins[0].focus()}};
  ins.forEach((inp,i)=>{inp.addEventListener('input',()=>{const v=norm(inp.value);if(v.length>1){v.slice(0,6).split('').forEach((c,j)=>{if(ins[i+j])ins[i+j].value=c})}else inp.value=v;const n=ins.findIndex(x=>!x.value);if(n>=0)ins[n].focus();else go()});
   inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&ins[i-1])ins[i-1].focus();if(e.key==='Enter')go()})});
- $('#go').onclick=go;ins[0].focus()}
+ $('#go').onclick=()=>go();ins[0].focus();
+ {const sp=savedPin();if(sp){$('.err').textContent='جارٍ الدخول تلقائيًا...';go(sp)}}}
+function savedPin(){try{const v=localStorage.getItem('ghars_tpin');return v?atob(v):null}catch(e){return null}}
 
 async function maybeSendReport(d,s,r){if(!r||!r.notify||typeof drawGharsReport!=='function')return;try{const [gh,gs]=await Promise.all([loadImg('../assets/img/gheras_h.png'),loadImg('../assets/img/ghars_h.png')]);
  const cv=await drawGharsReport({name:s.name,teacher:d.sheet,letters:d.letters,marks:s.marks,gheras:gh,ghars:gs,font:'Ruqiaround'});
  const x=await api('report.send',{sheet:d.sheet,row:s.row,name:s.name,png:cv.toDataURL('image/png').split(',')[1]});if(x.sent)toast('📧 اكتمل التقييم وأُرسل التقرير لوليّ الأمر')}catch(e){}}
 const canAtt=()=>!!(ME&&ME.perms&&ME.perms.indexOf('attendance')>=0);
-async function logout(){try{await api('logout')}catch(e){}TOK='';try{sessionStorage.removeItem('ghars_ttok')}catch(e){}login()}
+async function logout(){try{await api('logout')}catch(e){}TOK='';try{localStorage.removeItem('ghars_tpin')}catch(e){}try{sessionStorage.removeItem('ghars_ttok')}catch(e){}login()}
 function shell(){if(!canAtt())return grid();
  const both=SHEETS.length>0;let tab='att';try{tab=localStorage.getItem('ghars_ttab')||'att'}catch(e){}if(!both)tab='att';
  $('#app').innerHTML=`<div class="bar"><h2>أهلًا ${esc(ME.name)}</h2><button class="btn g" id="out">خروج</button></div>${both?'<div class="tabs" role="tablist"><button role="tab" data-t="att">التحضير</button><button role="tab" data-t="let">إتقان الحروف</button></div>':''}<div id="tv"></div>`;
