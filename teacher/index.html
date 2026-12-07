@@ -121,6 +121,8 @@ td.sc{font-weight:700;white-space:nowrap;padding:0 10px}
 .mrow b{font-size:16px}.mrow small{display:block;color:var(--soft);font-size:12px}
 .mrow a.go{background:#0AA4AD;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;text-decoration:none;white-space:nowrap}
 .mrow.sent a.go{background:var(--mist);color:var(--soft)}
+.allbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 4px}.allbox span{color:var(--soft);font-weight:700}
+.nextbox{background:#E2F5F6;border:2px solid var(--sky);border-radius:18px;padding:12px;margin:8px 0;display:grid;gap:8px;justify-items:start}.nextbox small{color:var(--soft);font-weight:700}.nextbox b{font-size:18px}.nextbox .btn{padding:8px 20px}
 .macts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 @media(max-width:560px){.opts{grid-template-columns:repeat(5,minmax(0,1fr))}.opt{font-size:12px;height:52px}}
 .rem{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;font-size:15px;color:var(--soft);margin-top:10px;cursor:pointer}.rem input{width:20px;height:20px;accent-color:var(--sky)}
@@ -231,12 +233,29 @@ const Att=(()=>{
   const notDone=D.classes.length-stats().done,KN={single:'مفرد',dual:'مثنى',plural:'جمع'};
   m.querySelector('.mbox').innerHTML=`<h3>رسائل الغياب — ${esc(dl(dt()))}</h3>
    ${notDone?`<div class="warn">تنبيه: ${AR(notDone)} من الفصول لم يكتمل تحضيرها بعد.</div>`:''}
-   <p class="note">تُفتح كل رسالة في واتساب جاهزة، اضغط «إرسال» داخل واتساب. تأكد أن واتساب على هذا الجهاز مسجّل برقم البرنامج <b dir="ltr">+${esc(r.sender||'')}</b>.</p>
+   <p class="note">تُفتح كل رسالة في واتساب جاهزة، اضغط «إرسال» داخل واتساب ثم ارجع لهذه الصفحة. تأكد أن واتساب على هذا الجهاز مسجّل برقم البرنامج <b dir="ltr">+${esc(r.sender||'')}</b>.</p>
+   ${r.groups.length?`<div class="allbox"><button class="btn wa" id="waAll">إرسال للكل</button><span id="waProg"></span></div><div class="nextbox" id="waNext" hidden></div>`:''}
    ${r.groups.length?r.groups.map((g,i)=>`<div class="mrow ${sent[g.phone]?'sent':''}" data-i="${i}"><div><b>${g.names.map(esc).join(' و ')}</b><small>${esc(g.teacher||'')} · ${KN[g.kind]}</small></div><a class="go" href="https://wa.me/${g.phone}?text=${encodeURIComponent(r.msg[g.kind]||'')}" target="_blank" rel="noopener">${sent[g.phone]?'✓ أُرسلت':'إرسال'}</a></div>`).join(''):'<p>لا يوجد غائبون في هذا اليوم.</p>'}
    ${r.nophone.length?`<p class="note">بلا رقم جوال: ${r.nophone.map(esc).join('، ')}</p>`:''}
    <div class="macts"><button class="btn g" data-x>إغلاق</button></div>`;
   m.querySelector('[data-x]').onclick=()=>m.remove();
-  m.querySelectorAll('.mrow a.go').forEach(a=>a.addEventListener('click',()=>{const row=a.closest('.mrow'),g=r.groups[+row.dataset.i];sent[g.phone]=1;try{localStorage.setItem(KEY,JSON.stringify(sent))}catch(e){}row.classList.add('sent');a.textContent='✓ أُرسلت'}))}
+  const mark=i=>{const g=r.groups[i],row=m.querySelector(`.mrow[data-i="${i}"]`);sent[g.phone]=1;try{localStorage.setItem(KEY,JSON.stringify(sent))}catch(e){}if(row){row.classList.add('sent');row.querySelector('a.go').textContent='✓ أُرسلت'}prog()};
+  const left=()=>r.groups.map((g,i)=>i).filter(i=>!sent[r.groups[i].phone]);
+  const prog=()=>{const p=m.querySelector('#waProg');if(p)p.textContent=`أُرسلت ${AR(r.groups.length-left().length)} من ${AR(r.groups.length)}`;const b=m.querySelector('#waAll');if(b&&!left().length){b.disabled=true;b.textContent='✓ أُرسلت جميع الرسائل'}};prog();
+  m.querySelectorAll('.mrow a.go').forEach(a=>a.addEventListener('click',()=>mark(+a.closest('.mrow').dataset.i)));
+  // الإرسال للكل: تُفتح الرسائل واحدة تلو الأخرى، وكلما رجع المشرف للصفحة تُفتح الرسالة التالية
+  let queue=false,timer=0;const nb=m.querySelector('#waNext');
+  const openNext=()=>{const L=left();clearTimeout(timer);if(!queue)return;if(!L.length){queue=false;nb.hidden=false;nb.innerHTML='<b>✓ تم إرسال جميع الرسائل</b>';return}
+   const i=L[0],g=r.groups[i],url=`https://wa.me/${g.phone}?text=${encodeURIComponent(r.msg[g.kind]||'')}`;
+   nb.hidden=false;nb.innerHTML=`<small>التالي (${AR(r.groups.length-L.length+1)} من ${AR(r.groups.length)})</small><b>${g.names.map(esc).join(' و ')}</b><a class="btn wa" href="${url}" target="_blank" rel="noopener" id="waGo">فتح الرسالة</a><button class="btn g" id="waStop">إيقاف</button>`;
+   nb.querySelector('#waGo').addEventListener('click',()=>{mark(i);armed=true});nb.querySelector('#waStop').onclick=()=>{queue=false;nb.hidden=true};
+   return url};
+  let armed=false;
+  const onBack=()=>{if(document.visibilityState!=='visible'||!queue||!armed)return;armed=false;const url=openNext();if(url){timer=setTimeout(()=>{if(!queue)return;const a=nb.querySelector('#waGo');if(a)a.click()},1500)}};
+  document.addEventListener('visibilitychange',onBack);window.addEventListener('focus',onBack);
+  const ab=m.querySelector('#waAll');if(ab)ab.onclick=()=>{queue=true;const url=openNext();const a=nb.querySelector('#waGo');if(a)a.click()};
+  const close=()=>{queue=false;clearTimeout(timer);document.removeEventListener('visibilitychange',onBack);window.removeEventListener('focus',onBack);m.remove()};
+  m.querySelector('[data-x]').onclick=close;m.onclick=e=>{if(e.target===m)close()}}
  function klass(i){const c=D.classes[i],x=dt();
   const draft=c.students.map(s=>({r:s.r,name:s.name,s:s.s||'P',pend:!s.s,orig:s.s}));
   const dirty=()=>draft.some(s=>s.pend||s.s!==s.orig);
