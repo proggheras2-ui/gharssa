@@ -139,7 +139,7 @@ const LIVE='https://script.google.com/macros/s/AKfycbwtAZTJu0tl13PkE6D7NjqMbjtnZ
 const qp=new URLSearchParams(location.search);const API_URL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&qp.get('api')?qp.get('api'):LIVE;
 const $=s=>document.querySelector(s);const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ERR={attaccess:'لا يمكن فتح جدول التحضير، أبلغ مدير البرنامج',attnohead:'لم أجد عمود «اسم الطالب» في جدول التحضير',attempty:'جدول التحضير فارغ',baddate:'التاريخ غير موجود في الجدول',badpin:'الرمز غير صحيح',locked:'محاولات كثيرة.. انتظر ١٥ دقيقة ثم حاول',auth:'انتهت الجلسة، أدخل الرمز من جديد',forbidden:'ليست لديك صلاحية',moved:'تغيّر ترتيب الطلاب.. حدّث الصفحة'};
+const ERR={manual:'الإرسال التلقائي غير مفعّل',notoken:'لم يُربط حساب تقنيات بعد',attaccess:'لا يمكن فتح جدول التحضير، أبلغ مدير البرنامج',attnohead:'لم أجد عمود «اسم الطالب» في جدول التحضير',attempty:'جدول التحضير فارغ',baddate:'التاريخ غير موجود في الجدول',badpin:'الرمز غير صحيح',locked:'محاولات كثيرة.. انتظر ١٥ دقيقة ثم حاول',auth:'انتهت الجلسة، أدخل الرمز من جديد',forbidden:'ليست لديك صلاحية',moved:'تغيّر ترتيب الطلاب.. حدّث الصفحة'};
 let TOK='',ME=null,SHEETS=[];try{TOK=sessionStorage.getItem('ghars_ttok')||''}catch(e){}
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2800)}
 async function api(a,d={}){let r;try{r=await fetch(API_URL,{method:'POST',body:JSON.stringify({a,tok:TOK,...d})}).then(x=>x.json())}catch(e){throw Object.assign(new Error('net'),{msg:'تعذّر الاتصال، تحقّق من الإنترنت'})}
@@ -229,13 +229,13 @@ const Att=(()=>{
   try{await libRep();const x=dt();await GharsRep.dailyPng(D,{title:D.dailyTitle||'تقرير الحضور اليومي',dateText:dl(x),by:ME.name},'ghars-attendance-'+(x?x.label.replace(/[^0-9]+/g,'-'):'day'))}catch(err){toast('تعذّر تجهيز التقرير، حاول مرة أخرى',1)}b.disabled=false;b.textContent=t}
  function modal(html){const m=el('div','modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.remove()});return m}
  async function waList(){const m=modal('<p>جارٍ تجهيز قائمة الغائبين...</p>');let r;try{r=await api('att.absent',{col:D.col})}catch(e){m.querySelector('.mbox').innerHTML=`<h3>تعذّر التجهيز</h3><p>${esc(e.msg)}</p><div class="macts"><button class="btn g" data-x>إغلاق</button></div>`;m.querySelector('[data-x]').onclick=()=>m.remove();return}
-  const KEY='ghars_wa_'+D.col+'_'+(dt()||{}).label;let sent={};try{sent=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  const KEY='ghars_wa_'+D.col+'_'+(dt()||{}).label;let sent={};try{sent=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}r.groups.forEach(g=>{if(g.sent)sent[g.phone]=1});
   const notDone=D.classes.length-stats().done,KN={single:'مفرد',dual:'مثنى',plural:'جمع'};
   m.querySelector('.mbox').innerHTML=`<h3>رسائل الغياب — ${esc(dl(dt()))}</h3>
    ${notDone?`<div class="warn">تنبيه: ${AR(notDone)} من الفصول لم يكتمل تحضيرها بعد.</div>`:''}
-   <p class="note">تُفتح كل رسالة في واتساب جاهزة، اضغط «إرسال» داخل واتساب ثم ارجع لهذه الصفحة. تأكد أن واتساب على هذا الجهاز مسجّل برقم البرنامج <b dir="ltr">+${esc(r.sender||'')}</b>.</p>
+   ${r.auto?`<p class="note">الإرسال تلقائي عبر تقنيات (${r.mode==='sms'?'رسائل SMS':'واتساب'}): اضغط «إرسال للكل» فتصل الرسائل لكل أولياء الأمور دفعة واحدة. ويبقى زر «إرسال» أمام كل اسم لفتح المحادثة يدويًا إن احتجت.</p>`:`<p class="note">تُفتح كل رسالة في واتساب جاهزة، اضغط «إرسال» داخل واتساب ثم ارجع لهذه الصفحة. تأكد أن واتساب على هذا الجهاز مسجّل برقم البرنامج <b dir="ltr">+${esc(r.sender||'')}</b>.</p>`}
    ${r.groups.length?`<div class="allbox"><button class="btn wa" id="waAll">إرسال للكل</button><span id="waProg"></span></div><div class="nextbox" id="waNext" hidden></div>`:''}
-   ${r.groups.length?r.groups.map((g,i)=>`<div class="mrow ${sent[g.phone]?'sent':''}" data-i="${i}"><div><b>${g.names.map(esc).join(' و ')}</b><small>${esc(g.teacher||'')} · ${KN[g.kind]}</small></div><a class="go" href="https://wa.me/${g.phone}?text=${encodeURIComponent(r.msg[g.kind]||'')}" target="_blank" rel="noopener">${sent[g.phone]?'✓ أُرسلت':'إرسال'}</a></div>`).join(''):'<p>لا يوجد غائبون في هذا اليوم.</p>'}
+   ${r.groups.length?r.groups.map((g,i)=>`<div class="mrow ${sent[g.phone]?'sent':''}" data-i="${i}"><div><b>${g.names.map(esc).join(' و ')}</b><small>${esc(g.teacher||'')} · ${KN[g.kind]}</small></div><a class="go" href="https://wa.me/${g.phone}?text=${encodeURIComponent(g.text||r.msg[g.kind]||'')}" target="_blank" rel="noopener">${sent[g.phone]?'✓ أُرسلت':'إرسال'}</a></div>`).join(''):'<p>لا يوجد غائبون في هذا اليوم.</p>'}
    ${r.nophone.length?`<p class="note">بلا رقم جوال: ${r.nophone.map(esc).join('، ')}</p>`:''}
    <div class="macts"><button class="btn g" data-x>إغلاق</button></div>`;
   m.querySelector('[data-x]').onclick=()=>m.remove();
@@ -246,14 +246,18 @@ const Att=(()=>{
   // الإرسال للكل: تُفتح الرسائل واحدة تلو الأخرى، وكلما رجع المشرف للصفحة تُفتح الرسالة التالية
   let queue=false,timer=0;const nb=m.querySelector('#waNext');
   const openNext=()=>{const L=left();clearTimeout(timer);if(!queue)return;if(!L.length){queue=false;nb.hidden=false;nb.innerHTML='<b>✓ تم إرسال جميع الرسائل</b>';return}
-   const i=L[0],g=r.groups[i],url=`https://wa.me/${g.phone}?text=${encodeURIComponent(r.msg[g.kind]||'')}`;
+   const i=L[0],g=r.groups[i],url=`https://wa.me/${g.phone}?text=${encodeURIComponent(g.text||r.msg[g.kind]||'')}`;
    nb.hidden=false;nb.innerHTML=`<small>التالي (${AR(r.groups.length-L.length+1)} من ${AR(r.groups.length)})</small><b>${g.names.map(esc).join(' و ')}</b><a class="btn wa" href="${url}" target="_blank" rel="noopener" id="waGo">فتح الرسالة</a><button class="btn g" id="waStop">إيقاف</button>`;
    nb.querySelector('#waGo').addEventListener('click',()=>{mark(i);armed=true});nb.querySelector('#waStop').onclick=()=>{queue=false;nb.hidden=true};
    return url};
   let armed=false;
   const onBack=()=>{if(document.visibilityState!=='visible'||!queue||!armed)return;armed=false;const url=openNext();if(url){timer=setTimeout(()=>{if(!queue)return;const a=nb.querySelector('#waGo');if(a)a.click()},1500)}};
   document.addEventListener('visibilitychange',onBack);window.addEventListener('focus',onBack);
-  const ab=m.querySelector('#waAll');if(ab)ab.onclick=()=>{queue=true;const url=openNext();const a=nb.querySelector('#waGo');if(a)a.click()};
+  const ab=m.querySelector('#waAll');if(ab)ab.onclick=async()=>{
+   if(r.auto){ab.disabled=true;ab.textContent='جارٍ الإرسال...';try{const x=await api('att.sendall',{col:D.col});const z=await api('att.absent',{col:D.col});z.groups.forEach((g,i)=>{if(g.sent){const j=r.groups.findIndex(y=>y.phone===g.phone);if(j>=0)mark(j)}});
+     nb.hidden=false;nb.innerHTML=`<b>${x.failed?'انتهى الإرسال مع أخطاء':'✓ تم الإرسال تلقائيًا'}</b><small>أُرسلت ${AR(x.sent)}${x.skipped?` · ${AR(x.skipped)} أُرسلت سابقًا`:''}${x.failed?` · تعذّر ${AR(x.failed)}: ${x.errors.map(esc).join('، ')}`:''}</small>`;ab.textContent=left().length?'إعادة المحاولة':'✓ أُرسلت جميع الرسائل';ab.disabled=!left().length}
+    catch(e){toast(e.msg,1);ab.disabled=false;ab.textContent='إرسال للكل'}return}
+   queue=true;const url=openNext();const a=nb.querySelector('#waGo');if(a)a.click()};
   const close=()=>{queue=false;clearTimeout(timer);document.removeEventListener('visibilitychange',onBack);window.removeEventListener('focus',onBack);m.remove()};
   m.querySelector('[data-x]').onclick=close;m.onclick=e=>{if(e.target===m)close()}}
  function klass(i){const c=D.classes[i],x=dt();
