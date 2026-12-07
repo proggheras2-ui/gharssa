@@ -226,5 +226,139 @@
     });
   }
   function dailyPng(D, opt, name) { return dailyImage(D, opt).then(function (cv) { return saveCanvas(cv, name); }); }
-  window.GharsRep = { dailyImage: dailyImage, dailyPng: dailyPng, css: injectCSS, kidHTML: kidHTML, dailyHTML: dailyHTML, pdf: pdf, AR: AR, K: K };
+
+  /* ===== تقرير وليّ الأمر PDF: رسم الصفحات على Canvas (نص عربي سليم) ثم بناء ملف PDF بلا مكتبات ===== */
+  function kidPages(k, C) {
+    C = C || {}; var ac = C.accent || '#0AA4AD', n = k.counts || {};
+    var W = 1240, H = 1754, M = 70, F = 'RuqiaroundImg, Ruqiaround, sans-serif', NAVY = '#283370', SOFT = '#4a5488', MIST = '#EEF3F8', LINE = '#D9E2EE';
+    return Promise.all([ensureFonts(), loadImg(IMG.gheras), loadImg(IMG.ghars)]).then(function (im) {
+      var pages = [], cv, x, y;
+      var font = function (sz, w) { x.font = (w || 500) + ' ' + sz + 'px ' + F; };
+      var T = function (s, X, Y, sz, w, col, al) { font(sz, w); x.fillStyle = col || NAVY; x.textAlign = al || 'right'; x.fillText(String(s), X, Y); };
+      var rr = function (X, Y, w, h, r, fill, stroke, lw) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 2; x.stroke(); } };
+      var wrap = function (s, maxW, sz, w) { font(sz, w); var out = [], line = ''; String(s).split(/\s+/).forEach(function (wd) { var t = line ? line + ' ' + wd : wd; if (x.measureText(t).width > maxW && line) { out.push(line); line = wd; } else line = t; }); if (line) out.push(line); return out; };
+      var stripe = function (Y, h, cols) { cols.forEach(function (c, i) { x.fillStyle = c; x.fillRect(W - (i + 1) * W / cols.length, Y, W / cols.length + 1, h); }); };
+      var newPage = function (first) {
+        cv = document.createElement('canvas'); cv.width = W; cv.height = H; x = cv.getContext('2d'); x.direction = 'rtl'; x.textBaseline = 'middle';
+        x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H); pages.push(cv);
+        stripe(H - 20, 20, ['#DE4A52', '#FDB515', '#0AA4AD', NAVY]);
+        if (!first) { stripe(0, 14, [NAVY, '#0AA4AD', '#FDB515', '#DE4A52']); y = 60; }
+      };
+      var need = function (h) { if (y + h > H - 70) { newPage(false); return true; } return false; };
+      var section = function (title, after) { need(90 + (after == null ? 160 : after)); x.fillStyle = ac; rr(W - M - 8, y + 6, 8, 34, 4, ac); T(title, W - M - 22, y + 24, 34, 700); y += 64; };
+      // ---- الصفحة الأولى: الكليشة والعنوان
+      newPage(true);
+      if (im[1]) { var gh = 96, gw = im[1].width * gh / im[1].height; x.drawImage(im[1], W - M - gw, 42, gw, gh); }
+      if (im[2]) { var hh = 104, hw = im[2].width * hh / im[2].height; x.drawImage(im[2], M, 38, hw, hh); }
+      stripe(172, 12, ['#0AA4AD', '#FDB515', '#DE4A52']);
+      x.fillStyle = NAVY; x.fillRect(0, 184, W, 170); x.fillStyle = ac; x.fillRect(0, 354, W, 8);
+      T(C.title || 'تقرير الحضور والغياب', W - M, 250, 54, 700, '#FFFFFF');
+      T(C.subtitle || '', W - M, 310, 28, 500, '#FFFFFF');
+      T('تاريخ الإصدار', M, 250, 24, 500, '#FFFFFF', 'left'); T(today(), M, 296, 26, 700, '#FFFFFF', 'left');
+      y = 400;
+      // ---- بيانات الطالب
+      var boxes = [['اسم الطالب', k.name, 0.5], ['المعلم', k.teacher || '—', 0.25], ['القاعة · المرحلة', [room(k.room), lvl(k.level)].filter(Boolean).join(' · ') || '—', 0.25]];
+      var bx = W - M, gap = 18, avail = W - 2 * M - gap * 2;
+      boxes.forEach(function (b) { var bw = avail * b[2]; rr(bx - bw, y, bw, 120, 20, MIST); T(b[0], bx - 22, y + 36, 22, 500, SOFT); var v = b[1]; font(32, 700); while (x.measureText(v).width > bw - 44 && v.length > 4) v = v.slice(0, -2); T(v + (v !== b[1] ? '…' : ''), bx - 22, y + 82, 32, 700); bx -= bw + gap; });
+      y += 150;
+      if (C.showNote !== false && C.intro) { wrap(C.intro, W - 2 * M, 26).forEach(function (l) { T(l, W - M, y + 14, 26, 500, SOFT); y += 42; }); y += 16; }
+      // ---- الملخص
+      var good = C.good == null ? 90 : C.good, mid = C.mid == null ? 75 : C.mid, v = k.rate;
+      var vd = v == null ? ['لا توجد أيام مسجّلة بعد', MIST, NAVY] : v >= good ? ['ممتاز.. ما شاء الله على الانتظام، استمروا على هذا الحرص', '#E2F5F6', '#087A80'] : v >= mid ? ['جيد.. نرجو الحرص على الحضور ليكتمل أثر البرنامج', '#FFF4DC', '#7A5300'] : ['الحضور يحتاج متابعة.. نرجو التواصل مع إدارة البرنامج', '#FCE7E8', '#A8323A'];
+      if (C.showSummary !== false) {
+        section('ملخص الحضور'); need(420);
+        var cx = M + 170, cy = y + 170, R0 = 130;
+        x.lineWidth = 40; x.strokeStyle = MIST; x.beginPath(); x.arc(cx, cy, R0, 0, Math.PI * 2); x.stroke();
+        if (v != null) { x.strokeStyle = ac; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, R0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.001, v / 100)); x.stroke(); x.lineCap = 'butt'; }
+        T(pct(v), cx, cy - 12, 58, 700, NAVY, 'center'); T('نسبة الحضور', cx, cy + 46, 24, 500, SOFT, 'center');
+        var tiles = [['P', n.P], ['A', n.A], ['E', n.E], ['R', n.R], ['L', n.L], ['T', k.total]], tx0 = W - M, tw = (W - 2 * M - 400 - 2 * 16) / 3, th = 112;
+        tiles.forEach(function (t, i) {
+          var c = i % 3, r = Math.floor(i / 3), X = tx0 - (c + 1) * tw - c * 16, Y = y + r * (th + 16), col = t[0] === 'T' ? NAVY : K[t[0]][1];
+          rr(X, Y, tw, th, 18, '#FFFFFF', LINE, 2); rr(X + tw - 18, Y + 22, 7, th - 44, 3, col);
+          T(AR(t[1] || 0), X + tw - 36, Y + 42, 42, 700, t[0] === 'P' || t[0] === 'A' ? col : NAVY);
+          T(t[0] === 'T' ? 'إجمالي الأيام المحسوبة' : K[t[0]][0], X + tw - 36, Y + 86, 22, 500, SOFT);
+        });
+        var vy = y + 2 * (th + 16) + 4; rr(tx0 - (3 * tw + 32), vy, 3 * tw + 32, 64, 16, vd[1]); T(vd[0], tx0 - 24, vy + 32, 24, 700, vd[2]);
+        y += 360;
+        var note = 'يُحسب التقرير من أول يوم سُجّل فيه الطالب في البرنامج' + (k.since ? ' (' + AR(k.since) + ')' : '') + '، ولا تُحسب الأيام التي لم يُحضَّر فيها الفصل. نسبة الحضور = (حاضر + متأخر + عن بعد) ÷ أيام الدراسة' + (n.N ? '، وهناك ' + AR(n.N) + ' يوم لم يُسجَّل فيه حضوره' : '') + '.';
+        wrap(note, W - 2 * M, 21).forEach(function (l) { T(l, W - M, y, 21, 500, SOFT); y += 34; }); y += 24;
+      }
+      // ---- جدول عام
+      var table = function (cols, rows, rowH) {
+        rowH = rowH || 52; var X0 = W - M, TW = W - 2 * M;
+        var head = function () { rr(M, y, TW, rowH, 10, MIST); var cx = X0; cols.forEach(function (c) { T(c[0], cx - 16, y + rowH / 2, 22, 700, NAVY); cx -= c[1] * TW; }); y += rowH; };
+        need(rowH * 2); head();
+        rows.forEach(function (row) {
+          if (need(rowH)) head();
+          var cx = X0; cols.forEach(function (c, i) { var cw = c[1] * TW, cell = row[i]; if (typeof cell === 'function') cell(cx - cw, y, cw, rowH); else T(cell, cx - 16, y + rowH / 2, 22, i === 0 ? 700 : 500, NAVY); cx -= cw; });
+          x.fillStyle = '#E6ECF3'; x.fillRect(M, y + rowH - 1, TW, 1); y += rowH;
+        });
+        y += 30;
+      };
+      var chip = function (k2) { return function (X, Y, w, h) { font(20, 700); var lab = K[k2][0], tw2 = x.measureText(lab).width + 30; rr(X + w - 16 - tw2, Y + h / 2 - 17, tw2, 34, 17, K[k2][1]); T(lab, X + w - 16 - tw2 / 2, Y + h / 2, 20, 700, k2 === 'N' || k2 === 'L' ? NAVY : '#FFFFFF', 'center'); }; };
+      if (C.showWeeks !== false && k.weeks && k.weeks.length) {
+        section('الحضور حسب الأسابيع');
+        table([['الأسبوع', 0.22], ['حاضر', 0.09], ['غائب', 0.09], ['بعذر', 0.09], ['عن بعد', 0.1], ['متأخر', 0.09], ['النسبة', 0.32]], k.weeks.map(function (w) {
+          var t = w.P + w.A + w.E + w.R + w.L || 1;
+          return [w.label || '—', AR(w.P), AR(w.A), AR(w.E), AR(w.R), AR(w.L), function (X, Y, cw, h) { var bw = cw - 40, bx2 = X + cw - 20; rr(X + 20, Y + h / 2 - 9, bw, 18, 9, MIST); ['P', 'L', 'R', 'E', 'A'].forEach(function (q) { if (!w[q]) return; var sw = bw * w[q] / t; bx2 -= sw; x.fillStyle = K[q][1]; x.fillRect(bx2, Y + h / 2 - 9, sw, 18); }); }];
+        }));
+      }
+      if (C.showAbsences !== false) {
+        section('أيام الغياب');
+        var ab = (k.days || []).filter(function (d) { return d.k === 'A' || d.k === 'E'; });
+        if (ab.length) table([['اليوم', 0.22], ['التاريخ', 0.26], ['الأسبوع', 0.28], ['الحالة', 0.24]], ab.map(function (d) { return [d.day, AR(d.label), d.week, chip(d.k)]; }));
+        else { T('لا يوجد غياب ولله الحمد.', W - M, y + 10, 24, 500, SOFT); y += 60; }
+      }
+      if (C.showDays !== false && k.days && k.days.length) {
+        section('سجل الحضور اليومي');
+        // جدولان متجاوران
+        var half = Math.ceil(k.days.length / 2), L1 = k.days.slice(0, half), L2 = k.days.slice(half), rowH = 48, TW2 = (W - 2 * M - 30) / 2;
+        var cols = [['اليوم', 0.3], ['التاريخ', 0.36], ['الحالة', 0.34]];
+        var drawCol = function (X0, list, i0, cnt) {
+          var yy = y; rr(X0 - TW2, yy, TW2, rowH, 10, MIST); var cx = X0; cols.forEach(function (c) { T(c[0], cx - 14, yy + rowH / 2, 21, 700); cx -= c[1] * TW2; }); yy += rowH;
+          list.slice(i0, i0 + cnt).forEach(function (d) { var cx2 = X0; T(d.day, cx2 - 14, yy + rowH / 2, 21, 700); cx2 -= cols[0][1] * TW2; T(AR(d.label), cx2 - 14, yy + rowH / 2, 21, 500); cx2 -= cols[1][1] * TW2; chip(d.k)(cx2 - cols[2][1] * TW2, yy, cols[2][1] * TW2, rowH); x.fillStyle = '#E6ECF3'; x.fillRect(X0 - TW2, yy + rowH - 1, TW2, 1); yy += rowH; });
+        };
+        var i0 = 0;
+        while (i0 < half) {
+          need(rowH * 3);
+          var fit = Math.max(1, Math.floor((H - 70 - y) / rowH) - 1), cnt = Math.min(fit, half - i0);
+          drawCol(W - M, L1, i0, cnt); drawCol(W - M - TW2 - 30, L2, i0, cnt);
+          y += rowH * (cnt + 1) + 10; i0 += cnt;
+          if (i0 < half) newPage(false);
+        }
+        y += 20;
+      }
+      if (C.footer) { need(60); T(C.footer, W / 2, y + 20, 28, 700, ac, 'center'); }
+      return pages;
+    });
+  }
+  function u8(str) { var b = new Uint8Array(str.length); for (var i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 255; return b; }
+  function jpegBytes(cv) { var d = atob(cv.toDataURL('image/jpeg', 0.9).split(',')[1]); return u8(d); }
+  function buildPdf(pages) {
+    var PW = 595.28, PH = 841.89, parts = [], off = 0, xref = [], add = function (b) { if (typeof b === 'string') b = u8(b); parts.push(b); off += b.length; };
+    var n = pages.length, kids = [];
+    for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    xref[1] = off; add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    xref[2] = off; add('2 0 obj\n<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>\nendobj\n');
+    pages.forEach(function (cv, i) {
+      var po = 3 + i * 3, co = po + 1, io = po + 2, img = jpegBytes(cv), cs = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im0 Do Q';
+      xref[po] = off; add(po + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + io + ' 0 R >> >> /Contents ' + co + ' 0 R >>\nendobj\n');
+      xref[co] = off; add(co + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+      xref[io] = off; add(io + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.length + ' >>\nstream\n'); add(img); add('\nendstream\nendobj\n');
+    });
+    var total = 3 + n * 3, xs = off, t = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (var j = 1; j < total; j++) t += ('0000000000' + xref[j]).slice(-10) + ' 00000 n \n';
+    add(t + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xs + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  function saveBlob(b, fname) {
+    return new Promise(function (ok) {
+      var file; try { file = new File([b], fname, { type: b.type }); } catch (e) {}
+      var dl = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); ok(); }, 1000); };
+      if (file && navigator.canShare && /Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: fname }).then(ok, dl); else dl();
+    });
+  }
+  function kidPdf(k, C, name) { return kidPages(k, C).then(function (pg) { return saveBlob(buildPdf(pg), name + '.pdf'); }); }
+  window.GharsRep = { kidPages: kidPages, kidPdf: kidPdf, buildPdf: buildPdf, dailyImage: dailyImage, dailyPng: dailyPng, css: injectCSS, kidHTML: kidHTML, dailyHTML: dailyHTML, pdf: pdf, AR: AR, K: K };
 })();

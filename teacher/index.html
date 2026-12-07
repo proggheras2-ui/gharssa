@@ -219,7 +219,7 @@ const Att=(()=>{
   <div class="acts"><p>${st.done===D.classes.length?'✓ اكتمل تحضير جميع الفصول':'بعد الانتهاء من تحضير جميع الفصول'}</p><div class="row2"><button class="btn g" id="drep">تحميل تقرير اليوم (صورة)</button>${D.full?`<button class="btn ${st.done===D.classes.length?'wa':'g'}" id="wa">إرسال رسائل الغياب (واتساب)</button>`:''}</div></div>`;
   bindDate();H.querySelectorAll('.cl').forEach(b=>b.onclick=()=>klass(+b.dataset.i));
   H.querySelector('#drep').onclick=dailyReport;const w=H.querySelector('#wa');if(w)w.onclick=waList}
- function libRep(){return window.GharsRep?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../assets/att-report.js?v=2';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+ function libRep(){return window.GharsRep?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../assets/att-report.js?v=3';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
  async function dailyReport(e){const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='جارٍ تجهيز التقرير...';
   try{await libRep();const x=dt();await GharsRep.dailyPng(D,{title:D.dailyTitle||'تقرير الحضور اليومي',dateText:dl(x),by:ME.name},'ghars-attendance-'+(x?x.label.replace(/[^0-9]+/g,'-'):'day'))}catch(err){toast('تعذّر تجهيز التقرير، حاول مرة أخرى',1)}b.disabled=false;b.textContent=t}
  function modal(html){const m=el('div','modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)m.remove()});return m}
