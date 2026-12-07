@@ -1,7 +1,7 @@
 // احتفالات نهاية الدرس: تظهر فقط الشاشات التي تحقّق شرطها، كل واحدة بزر «تابع»
 import { CONFIG } from './config.js';
 import { LET, MSG, disp, V, VT } from './curriculum.js';
-import { child, save, addDrops, water, stageOf, complete, dayKey, addDays, isRest, account } from './state.js';
+import { child, save, addDrops, water, stageOf, complete, dayKey, addDays, isRest, account, logLesson } from './state.js';
 import { questProgress, checkBadges, milestone } from './rewards.js';
 import * as A from './audio.js';
 import { el, esc, ar, gros, confetti, countUp } from './ui.js';
@@ -25,6 +25,7 @@ export async function celebrate(plan, r) {
     return { unlocked: false };
   }
   let drops = plan.mode === 'test' ? D.test : plan.mode === 'lesson' ? D.lesson + (r.accuracy >= D.accurateAt ? D.accurate : 0) : D.practice;
+  logLesson(r.ms || 180000);
   const w = water(); if (w.first) drops += D.firstOfDay;
   const firstEver = !c.lessonsDone;
   let unitDone = false, fruitsWon = 0;

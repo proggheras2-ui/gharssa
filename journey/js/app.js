@@ -9,7 +9,11 @@ import { quests } from './rewards.js';
 import * as P from './pages.js';
 import * as M from './mastery.js';
 import * as A from './audio.js';
-import { el, esc, ar, $, gros, ICON, toast } from './ui.js';
+import { el, esc, ar, $, gros, ICON, toast, confetti } from './ui.js';
+import { onboarding } from './onboarding.js';
+import { gate, parentPage, privacyPage, installScreen, applySettings } from './parent.js';
+import { reminder, badge } from './notifications.js';
+import { buildPlacement } from './lesson-engine.js';
 
 const NAV = [['path', 'الطريق', ICON.path], ['letters', 'حروفي', ICON.letters], ['quests', 'المهام', ICON.quest], ['shop', 'السلة', ICON.shop], ['profile', 'ملفي', ICON.me]];
 let main, side;
@@ -48,6 +52,8 @@ async function startPlan(plan, { jump } = {}) {
     const e = await celebrate(plan, r); unlocked = e.unlocked;
     if (jump && unlocked) plan.node.unit.nodes.forEach(n => complete(n.id));
   }
+  if (r.completed && child().lessonsDone >= 3) await installScreen();
+  badge();
   const back = plan.node && plan.node.id ? '#/path' : '#/letters';
   history.replaceState(null, '', back);
   if (back === '#/path') viewPath({ justDone: unlocked }); else R.resolve();
@@ -79,12 +85,19 @@ async function init() {
   R.on(/^#\/quests$/, () => view('quests', () => P.questsPage(main)));
   R.on(/^#\/shop$/, () => view('shop', shop));
   R.on(/^#\/profile$/, () => view('profile', () => P.profilePage(main)));
+  R.on(/^#\/parent$/, () => view('profile', () => gate(main, () => parentPage(main, refreshTop), () => R.go('#/profile'))));
+  R.on(/^#\/privacy$/, () => view('profile', () => privacyPage(main)));
   R.on(/^#\/guide\/([\w-]+)$/, uid => view('path', () => P.guidePage(main, uid, h => R.go(h))));
   $('.loading').remove();
   if (debugOn) debugPanel();
-  // أول زيارة: ترحيب غروس ثم الدرس الأول مباشرة (التهيئة الكاملة في المرحلة ٣)
-  if (!s.completed.length && !s.lessonsDone && !/^#\/(lesson|practice)/.test(location.hash)) { viewPath(); welcome(); history.replaceState(null, '', '#/path'); }
-  else { R.resolve(); dayNotice(ev); }
+  applySettings(); badge();
+  // أول زيارة: التهيئة ثم الدرس الأول مباشرة (أو اختبار تحديد المستوى)
+  if (!s.onboarded && !s.completed.length && !s.lessonsDone && !/^#\/(lesson|practice)/.test(location.hash)) {
+    viewPath(); history.replaceState(null, '', '#/path');
+    const o = await onboarding();
+    if (o.placement) placement(); else R.go('#/lesson/1-1-1');
+  }
+  else { R.resolve(); dayNotice(ev); setTimeout(reminder, 1500); }
   window.addEventListener('storage', e => { if (e.key === 'ghars_acc' || e.key === 'ghars_acc_tok') location.reload(); });
 }
 
@@ -101,6 +114,25 @@ function dayNotice(ev) {
   m.innerHTML = `<div class="box"><div class="g${k === 'thirsty' ? ' wilt' : ''}" style="width:160px;margin-top:-90px">${gros(stageOf(c.drops.total).n, mood)}</div><h3>${esc(txt)}</h3>${k === 'cloud' ? `<p>☁️ بقي معك ${ar(c.clouds)} ${c.clouds === 1 ? 'غيمة' : 'غيوم'}</p>` : '<p>غرستك لا تموت أبداً، درس واحد يعيدها خضراء.</p>'}<button class="btn wide" type="button">${k === 'cloud' ? 'رائع!' : 'هيّا نسقيها 💧'}</button></div>`;
   document.body.appendChild(m); const b = m.querySelector('.btn'); b.focus(); b.onclick = () => m.remove();
   setTimeout(() => A.play(V(k)), 300);
+}
+
+// اختبار تحديد المستوى: يفتح الوحدات المتتالية التي أجاب فيها ٨٠٪ فأكثر
+async function placement() {
+  const units = CUR.levels[0].units; const plan = buildPlacement(units);
+  R.setGuard(() => run.exit && run.exit());
+  const r = await run(plan, {}); R.setGuard(null);
+  let opened = 0;
+  if (r.completed) {
+    for (const u of units) {
+      const a = r.answers.filter(x => x.unit === u.id); if (!a.length) break;
+      if (a.filter(x => x.ok).length / a.length < .8) break;
+      u.nodes.forEach(n => complete(n.id)); u.items.forEach(L => { M.markIntro(L); M.record(L, true); }); opened++;
+    }
+    if (opened) { confetti(true); A.sfx.win(); }
+    const v = el('section', 'endv'); v.innerHTML = `<div class="bd"><div class="g">${gros(7, opened ? 'joy' : 'cheer')}</div><h1>${opened ? 'رائع! فتحنا لك ' + ar(opened) + (opened > 2 && opened < 11 ? ' وحدات' : ' وحدة') : 'سنبدأ من البداية!'}</h1><p class="lead">${opened ? 'تبدأ رحلتك من الوحدة ' + ar(Math.min(opened + 1, units.length)) : 'هيّا نتعلّم الحروف خطوة خطوة'}</p></div><div class="ft"><div class="in"><button class="btn" type="button">هيّا نبدأ</button></div></div>`;
+    document.body.appendChild(v); await new Promise(res => v.querySelector('.btn').onclick = () => { v.remove(); res(); });
+  }
+  history.replaceState(null, '', '#/path'); viewPath({ justDone: !!opened });
 }
 
 function welcome() {

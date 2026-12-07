@@ -21,7 +21,8 @@ function newChild(name = '') {
     streak: { current: 0, best: 0, lastDay: '', goal: 0, days: [], cloudDays: [], wilted: false, seen: '' },
     bestCombo: 0, completed: [], lessonsDone: 0, mastery: {}, intro: [],
     quests: { date: t, items: [] }, month: { key: '', n: 0 }, questsDone: 0,
-    badges: [], owned: [], equipped: {}, traced: 0, perfect: 0
+    badges: [], owned: [], equipped: {}, traced: 0, perfect: 0,
+    log: {}, onboarded: false, level: 0
   };
 }
 
@@ -40,14 +41,14 @@ export function load() {
   S.version = CONFIG.version;
   const acc = account();
   if (acc) {
-    if (!S.children[acc.id]) {
+    if (S.pick && S.children[S.pick] && S.pickAcc === acc.id) { S.activeChild = S.pick; }
+    else if (!S.children[acc.id]) {
       // أول دخول بالحساب: ينتقل تقدّم الضيف إليه إن وُجد
       const g = S.children.c1; const has = g && (g.completed.length || g.drops.total);
       S.children[acc.id] = has ? Object.assign(JSON.parse(JSON.stringify(g)), { name: acc.name }) : newChild(acc.name);
       if (has) delete S.children.c1;
     }
-    S.children[acc.id].name = acc.name || S.children[acc.id].name;
-    S.activeChild = acc.id;
+    if (!(S.pick && S.children[S.pick] && S.pickAcc === acc.id)) { S.children[acc.id].name = acc.name || S.children[acc.id].name; S.activeChild = acc.id; }
   } else if (!S.children[S.activeChild] || String(S.activeChild).startsWith('acc_')) {
     const local = Object.keys(S.children).find(k => !k.startsWith('acc_'));
     S.activeChild = local || 'c1';
@@ -129,3 +130,12 @@ export function refillLeaves() { const c = child(); c.leaves = CONFIG.leavesMax;
 export function hasBadge(id) { return child().badges.includes(id); }
 export function giveBadge(id) { const c = child(); if (c.badges.includes(id)) return false; c.badges.push(id); save(); return true; }
 export function resetChild() { const c = child(); const n = newChild(c.name); S.children[S.activeChild] = n; save(); }
+
+/* ---------- تعدد الأطفال على الجهاز نفسه ---------- */
+export function childrenList() { return Object.entries(S.children).map(([id, c]) => ({ id, name: c.name || 'طفل', stage: stageOf(c.drops.total).n, active: id === S.activeChild })); }
+export function switchChild(id) { if (!S.children[id]) return; S.activeChild = id; const a = account(); S.pick = id; S.pickAcc = a ? a.id : null; save(); }
+export function addChild(name) { const id = 'c' + Date.now().toString(36); S.children[id] = newChild(name); switchChild(id); return id; }
+export function removeChild() { const id = S.activeChild; resetChild(); return id; }
+// سجل الأيام للتقرير: الدقائق والدروس لكل يوم
+export function logLesson(ms) { const c = child(), t = dayKey(); const L = c.log[t] || (c.log[t] = { min: 0, lessons: 0 }); L.min += Math.max(1, Math.round(ms / 60000)); L.lessons++; const keys = Object.keys(c.log).sort(); while (keys.length > 60) delete c.log[keys.shift()]; save(); }
+export const settings = () => S.settings;

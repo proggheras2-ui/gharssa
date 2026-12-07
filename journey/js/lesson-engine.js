@@ -45,6 +45,12 @@ function makeQ(type, L, nOpt, pool) {
   return { type, L, options: optionsFor(L, nOpt, pool, type === 'sound') };
 }
 
+// اختبار تحديد المستوى: سؤالان من كل وحدة + سؤال، بلا إعادة للخطأ ولا أوراق
+export function buildPlacement(units) {
+  const items = []; units.forEach(u => pick(u.items, 2).forEach(L => items.push({ ...makeQ(picture.canUse(L, api0) && Math.random() < .5 ? 'picture' : 'listen', L, 4, ALL()), unit: u.id })));
+  const u = rnd(units); const L = rnd(u.items); items.push({ ...makeQ('listen', L, 4, ALL()), unit: u.id });
+  return { mode: 'placement', node: null, items, total: items.length, pass: 0, nOpt: 4, noRetry: true };
+}
 // node: محطة من الطريق، أو {type:'hard'|'letter'|'refill', items:[...]}
 export function build(node) {
   const mode = node.type === 'lesson' ? 'lesson' : node.type; // lesson | practice | test | hard | letter | refill
@@ -100,8 +106,8 @@ export function run(plan, { onExit }) {
     document.body.appendChild(root); document.body.style.overflow = 'hidden';
     const body = $('.lbody', root), bar = $('.pbar', root), barI = $('.pbar i', root), comboEl = $('.combo', root), leavesEl = $('.leaves b', root);
     const chk = $('.chk', root), skp = $('.skp', root), foot = $('.lfoot', root);
-    const queue = plan.items.slice(); let done = 0, combo = 0, best = 0, firstTry = 0, asked = 0, cur = null, ctl = null, isLocked = false, sheet = null, finished = false;
-    const seen = new Set(), wrongs = [], peeked = new Set(); let cls = 'c1', mistakes = 0, traced = 0, refilling = 0;
+    const t0 = Date.now(); const queue = plan.items.slice(); let done = 0, combo = 0, best = 0, firstTry = 0, asked = 0, cur = null, ctl = null, isLocked = false, sheet = null, finished = false;
+    const seen = new Set(), wrongs = [], peeked = new Set(), answers = []; let cls = 'c1', mistakes = 0, traced = 0, refilling = 0;
     const c = child();
     const drawLeaves = () => { leavesEl.textContent = c.leavesOn ? ar(c.leaves) : '∞'; };
     drawLeaves();
@@ -144,7 +150,7 @@ export function run(plan, { onExit }) {
 
     function firstAttempt(ok) {
       const key = cur.uid || (cur.uid = Math.random().toString(36).slice(2));
-      if (!seen.has(key) && !cur.retry && !cur.refill) { seen.add(key); asked++; if (ok) firstTry++; else if (window.__jcur) console.warn('first-try-miss', cur.type, cur.L); }
+      if (!seen.has(key) && !cur.retry && !cur.refill) { seen.add(key); asked++; answers.push({ L: cur.L, ok, unit: cur.unit }); if (ok) firstTry++; else if (window.__jcur) console.warn('first-try-miss', cur.type, cur.L); }
     }
 
     async function check() {
@@ -155,6 +161,7 @@ export function run(plan, { onExit }) {
       ctl.mark(ok, cur.L); firstAttempt(ok);
       M.record(cur.L, ok, ctl.listen);
       if (ok) { combo++; best = Math.max(best, combo); if (cur.refill) refilled(); else { done++; setProg(); } setCombo(); A.sfx.ok(); vibrate(CONFIG.vibrate.ok); feedback(true); }
+      else if (plan.noRetry) { wrongs.push(cur.L); mistakes++; breakCombo(); done++; setProg(); A.sfx.no(); feedback(false); }
       else { wrongs.push(cur.L); mistakes++; breakCombo(); leaf(); A.sfx.no(); vibrate(CONFIG.vibrate.no); requeue(); feedback(false); }
     }
 
@@ -182,7 +189,7 @@ export function run(plan, { onExit }) {
       if (isLocked || !cur || cur.type === 'intro') return;
       isLocked = true; A.stop();
       if (ctl.selfCheck) { firstAttempt(false); if (!cur.refill) { done++; setProg(); } mistakes++; breakCombo(); return next(); }
-      firstAttempt(false); breakCombo(); requeue(); ctl.mark && ctl.mark(false, cur.L); feedback(false, true);
+      firstAttempt(false); breakCombo(); if (plan.noRetry) { done++; setProg(); } else requeue(); ctl.mark && ctl.mark(false, cur.L); feedback(false, true);
     }
 
     function selfDone(r) {
@@ -214,7 +221,7 @@ export function run(plan, { onExit }) {
     }
 
     async function next() {
-      if (c.leavesOn && c.leaves <= 0 && !refilling && plan.mode !== 'refill' && queue.length) await leavesOut();
+      if (c.leavesOn && c.leaves <= 0 && !refilling && plan.mode !== 'refill' && !plan.noRetry && queue.length) await leavesOut();
       // ظهور غروس عند ٥ و١٠ إجابات متتالية
       const at = CONFIG.comboGros.find(n => combo === n && !peeked.has(n));
       if (at && queue.length) { peeked.add(at); await peek(at); }
@@ -233,7 +240,7 @@ export function run(plan, { onExit }) {
     function finish() {
       finished = true; cleanup();
       const acc = asked ? firstTry / asked : 1;
-      resolveRun({ completed: true, accuracy: acc, bestCombo: best, wrongs: [...new Set(wrongs)], perfect: mistakes === 0, traced, passed: plan.mode !== 'test' || acc >= plan.pass });
+      resolveRun({ completed: true, accuracy: acc, bestCombo: best, wrongs: [...new Set(wrongs)], perfect: mistakes === 0, traced, ms: Date.now() - t0, answers, passed: plan.mode !== 'test' || acc >= plan.pass });
     }
     function cleanup() { A.stop(); document.removeEventListener('keydown', key); root.remove(); document.body.style.overflow = ''; }
 
@@ -260,6 +267,6 @@ export function run(plan, { onExit }) {
     [MSG.voice.answer[1], MSG.voice.combo5[1], MSG.voice.combo10[1], ...MSG.praiseAudio].forEach(p => paths.add(p));
     plan.items.forEach(it => (it.options || [it.L]).concat(it.L).forEach(L => { const d = LET[L]; [d.audioName, d.audioSound, d.wordStarts && d.wordAudio].forEach(p => p && paths.add(p)); }));
     body.innerHTML = `<div class="soon"><div class="g">${gros(7, 'think')}</div><p>نجهّز الدرس...</p></div>`;
-    Promise.race([A.preload([...paths]), wait(6000)]).then(async () => { if (c.leavesOn && c.leaves <= 0 && plan.mode !== 'refill') await leavesOut(); show(); });
+    Promise.race([A.preload([...paths]), wait(6000)]).then(async () => { if (c.leavesOn && c.leaves <= 0 && plan.mode !== 'refill' && !plan.noRetry) await leavesOut(); show(); });
   });
 }

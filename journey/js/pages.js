@@ -5,6 +5,7 @@ import * as M from './mastery.js';
 import { quests, msToMidnight, month, BADGES, monthBadges } from './rewards.js';
 import * as A from './audio.js';
 import { el, esc, ar, gros, ICON, toast, confetti } from './ui.js';
+import { childrenBox, bindChildren } from './parent.js';
 
 const LEVEL1 = () => CUR.levels[0].units.flatMap(u => u.items);
 // الحروف التي وصل إليها الطفل: حروف الوحدات المفتوحة أو التي تدرّب عليها
@@ -95,7 +96,9 @@ export function profilePage(main) {
     <div class="pst"><span class="e">📖</span><div><b>${ar(M.masteredCount())} / ${ar(28)}</b><small>حروف متقنة</small></div></div>
     <div class="pst"><span class="e">🔥</span><div><b>${ar(c.bestCombo || 0)}</b><small>أطول متتالية</small></div></div></div>
     <div class="card2"><h2>الأوسمة <small>${ar(allB.filter(b => c.badges.includes(b.id)).length)} / ${ar(allB.length)}</small></h2><div class="badges">${allB.map(b => `<div class="badge${c.badges.includes(b.id) ? ' on' : ''}"><img src="../assets/img/${b.img}.png" alt=""><b>${esc(b.t)}</b></div>`).join('')}</div></div>
+    ${childrenBox()}
     <button class="btn n wide" type="button" data-parent>لولي الأمر</button>
     ${acc ? '' : '<a class="btn y wide" href="../games/index.html?acc=1">احفظ تقدّمي</a>'}</div>`;
-  main.querySelector('[data-parent]').onclick = () => toast('صفحة ولي الأمر قادمة في المرحلة القادمة');
+  main.querySelector('[data-parent]').onclick = () => { location.hash = '#/parent'; };
+  bindChildren(main);
 }
