@@ -32,7 +32,9 @@
   D.head.appendChild(css);
   var ar = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
 
+  function mountJourney() { D.querySelectorAll('[data-jgros]').forEach(function (g) { if (g.firstChild) return; g.innerHTML = Gros.svg({ stage: +g.dataset.jgros || 7, mood: 'welcome', title: 'غروس' }); }); }
   function mountHome() {
+    mountJourney();
     var hero = D.querySelector('.hero'), wrap = hero && hero.querySelector('.wrap'); if (!wrap || wrap.querySelector('.gh')) return;
     if (hero.dataset.gros === 'off') return;
     var box = D.createElement('div'); box.className = 'gh';

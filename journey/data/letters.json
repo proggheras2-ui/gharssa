@@ -1,0 +1,645 @@
+{
+ "ا": {
+  "name": "ألف",
+  "display": "ا",
+  "audioName": "letters/n0.mp3",
+  "audioWhere": "questions/q0.mp3",
+  "word": "عصا",
+  "wordImage": "words/p_24.webp",
+  "wordAudio": "words/w0.mp3",
+  "wordStarts": false,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ل",
+   "د",
+   "ر"
+  ]
+ },
+ "ء": {
+  "name": "همزة",
+  "display": "ء",
+  "audioName": "letters/n1.mp3",
+  "audioWhere": "questions/q1.mp3",
+  "word": "أقصى",
+  "wordImage": "words/p_25.webp",
+  "wordAudio": "words/w1.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ا",
+   "ع"
+  ]
+ },
+ "ب": {
+  "name": "باء",
+  "display": "ب",
+  "audioName": "letters/n2.mp3",
+  "audioWhere": "questions/q2.mp3",
+  "word": "باب",
+  "wordImage": "words/p_26.webp",
+  "wordAudio": "words/w2.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "below",
+  "similar": [
+   "ت",
+   "ث",
+   "ن",
+   "ي"
+  ],
+  "audioSound": "sounds/s0f.mp3",
+  "harakat": {
+   "fatha": "sounds/s0f.mp3",
+   "kasra": "sounds/s0k.mp3",
+   "damma": "sounds/s0d.mp3"
+  }
+ },
+ "ت": {
+  "name": "تاء",
+  "display": "ت",
+  "audioName": "letters/n3.mp3",
+  "audioWhere": "questions/q3.mp3",
+  "word": "تين",
+  "wordImage": "words/p_29.webp",
+  "wordAudio": "words/w3.mp3",
+  "wordStarts": true,
+  "dots": 2,
+  "dotsPosition": "above",
+  "similar": [
+   "ب",
+   "ث",
+   "ن",
+   "ي"
+  ],
+  "audioSound": "sounds/s1f.mp3",
+  "harakat": {
+   "fatha": "sounds/s1f.mp3",
+   "kasra": "sounds/s1k.mp3",
+   "damma": "sounds/s1d.mp3"
+  }
+ },
+ "ث": {
+  "name": "ثاء",
+  "display": "ث",
+  "audioName": "letters/n4.mp3",
+  "audioWhere": "questions/q4.mp3",
+  "word": "ثوب",
+  "wordImage": "words/p_30.webp",
+  "wordAudio": "words/w4.mp3",
+  "wordStarts": true,
+  "dots": 3,
+  "dotsPosition": "above",
+  "similar": [
+   "ب",
+   "ت",
+   "ن",
+   "ش"
+  ],
+  "audioSound": "sounds/s2f.mp3",
+  "harakat": {
+   "fatha": "sounds/s2f.mp3",
+   "kasra": "sounds/s2k.mp3",
+   "damma": "sounds/s2d.mp3"
+  }
+ },
+ "ج": {
+  "name": "جيم",
+  "display": "ج",
+  "audioName": "letters/n5.mp3",
+  "audioWhere": "questions/q5.mp3",
+  "word": "جبل",
+  "wordImage": "words/p_32.webp",
+  "wordAudio": "words/w5.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "below",
+  "similar": [
+   "ح",
+   "خ"
+  ],
+  "audioSound": "sounds/s3f.mp3",
+  "harakat": {
+   "fatha": "sounds/s3f.mp3",
+   "kasra": "sounds/s3k.mp3",
+   "damma": "sounds/s3d.mp3"
+  }
+ },
+ "ح": {
+  "name": "حاء",
+  "display": "ح",
+  "audioName": "letters/n6.mp3",
+  "audioWhere": "questions/q6.mp3",
+  "word": "حجاب",
+  "wordImage": "words/p_33.webp",
+  "wordAudio": "words/w6.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ج",
+   "خ"
+  ],
+  "audioSound": "sounds/s4f.mp3",
+  "harakat": {
+   "fatha": "sounds/s4f.mp3",
+   "kasra": "sounds/s4k.mp3",
+   "damma": "sounds/s4d.mp3"
+  }
+ },
+ "خ": {
+  "name": "خاء",
+  "display": "خ",
+  "audioName": "letters/n7.mp3",
+  "audioWhere": "questions/q7.mp3",
+  "word": "خبز",
+  "wordImage": "words/p_31.webp",
+  "wordAudio": "words/w7.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "above",
+  "similar": [
+   "ج",
+   "ح"
+  ],
+  "audioSound": "sounds/s5f.mp3",
+  "harakat": {
+   "fatha": "sounds/s5f.mp3",
+   "kasra": "sounds/s5k.mp3",
+   "damma": "sounds/s5d.mp3"
+  }
+ },
+ "د": {
+  "name": "دال",
+  "display": "د",
+  "audioName": "letters/n8.mp3",
+  "audioWhere": "questions/q8.mp3",
+  "word": "ديك",
+  "wordImage": "words/p_34.webp",
+  "wordAudio": "words/w8.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ذ",
+   "ر",
+   "ز"
+  ],
+  "audioSound": "sounds/s6f.mp3",
+  "harakat": {
+   "fatha": "sounds/s6f.mp3",
+   "kasra": "sounds/s6k.mp3",
+   "damma": "sounds/s6d.mp3"
+  }
+ },
+ "ذ": {
+  "name": "ذال",
+  "display": "ذ",
+  "audioName": "letters/n9.mp3",
+  "audioWhere": "questions/q9.mp3",
+  "word": "ذئب",
+  "wordImage": "words/p_35.webp",
+  "wordAudio": "words/w9.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "above",
+  "similar": [
+   "د",
+   "ز",
+   "ر"
+  ],
+  "audioSound": "sounds/s7f.mp3",
+  "harakat": {
+   "fatha": "sounds/s7f.mp3",
+   "kasra": "sounds/s7k.mp3",
+   "damma": "sounds/s7d.mp3"
+  }
+ },
+ "ر": {
+  "name": "راء",
+  "display": "ر",
+  "audioName": "letters/n10.mp3",
+  "audioWhere": "questions/q10.mp3",
+  "word": "رجل",
+  "wordImage": "words/p_36.webp",
+  "wordAudio": "words/w10.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ز",
+   "د",
+   "و"
+  ],
+  "audioSound": "sounds/s8f.mp3",
+  "harakat": {
+   "fatha": "sounds/s8f.mp3",
+   "kasra": "sounds/s8k.mp3",
+   "damma": "sounds/s8d.mp3"
+  }
+ },
+ "ز": {
+  "name": "زاي",
+  "display": "ز",
+  "audioName": "letters/n11.mp3",
+  "audioWhere": "questions/q11.mp3",
+  "word": "زيتون",
+  "wordImage": "words/p_37.webp",
+  "wordAudio": "words/w11.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "above",
+  "similar": [
+   "ر",
+   "ذ",
+   "و"
+  ],
+  "audioSound": "sounds/s9f.mp3",
+  "harakat": {
+   "fatha": "sounds/s9f.mp3",
+   "kasra": "sounds/s9k.mp3",
+   "damma": "sounds/s9d.mp3"
+  }
+ },
+ "س": {
+  "name": "سين",
+  "display": "س",
+  "audioName": "letters/n12.mp3",
+  "audioWhere": "questions/q12.mp3",
+  "word": "سواك",
+  "wordImage": "words/p_38.webp",
+  "wordAudio": "words/w12.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ش",
+   "ص"
+  ],
+  "audioSound": "sounds/s10f.mp3",
+  "harakat": {
+   "fatha": "sounds/s10f.mp3",
+   "kasra": "sounds/s10k.mp3",
+   "damma": "sounds/s10d.mp3"
+  }
+ },
+ "ش": {
+  "name": "شين",
+  "display": "ش",
+  "audioName": "letters/n13.mp3",
+  "audioWhere": "questions/q13.mp3",
+  "word": "شمس",
+  "wordImage": "words/p_39.webp",
+  "wordAudio": "words/w13.mp3",
+  "wordStarts": true,
+  "dots": 3,
+  "dotsPosition": "above",
+  "similar": [
+   "س",
+   "ث",
+   "ض"
+  ],
+  "audioSound": "sounds/s11f.mp3",
+  "harakat": {
+   "fatha": "sounds/s11f.mp3",
+   "kasra": "sounds/s11k.mp3",
+   "damma": "sounds/s11d.mp3"
+  }
+ },
+ "ص": {
+  "name": "صاد",
+  "display": "ص",
+  "audioName": "letters/n14.mp3",
+  "audioWhere": "questions/q14.mp3",
+  "word": "صلاة",
+  "wordImage": "words/p_40.webp",
+  "wordAudio": "words/w14.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ض",
+   "س",
+   "ط"
+  ],
+  "audioSound": "sounds/s12f.mp3",
+  "harakat": {
+   "fatha": "sounds/s12f.mp3",
+   "kasra": "sounds/s12k.mp3",
+   "damma": "sounds/s12d.mp3"
+  }
+ },
+ "ض": {
+  "name": "ضاد",
+  "display": "ض",
+  "audioName": "letters/n15.mp3",
+  "audioWhere": "questions/q15.mp3",
+  "word": "ضفدع",
+  "wordImage": "words/p_41.webp",
+  "wordAudio": "words/w15.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "above",
+  "similar": [
+   "ص",
+   "ظ",
+   "ش"
+  ],
+  "audioSound": "sounds/s13f.mp3",
+  "harakat": {
+   "fatha": "sounds/s13f.mp3",
+   "kasra": "sounds/s13k.mp3",
+   "damma": "sounds/s13d.mp3"
+  }
+ },
+ "ط": {
+  "name": "طاء",
+  "display": "ط",
+  "audioName": "letters/n16.mp3",
+  "audioWhere": "questions/q16.mp3",
+  "word": "طفل",
+  "wordImage": "words/p_42.webp",
+  "wordAudio": "words/w16.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ظ",
+   "ص"
+  ],
+  "audioSound": "sounds/s14f.mp3",
+  "harakat": {
+   "fatha": "sounds/s14f.mp3",
+   "kasra": "sounds/s14k.mp3",
+   "damma": "sounds/s14d.mp3"
+  }
+ },
+ "ظ": {
+  "name": "ظاء",
+  "display": "ظ",
+  "audioName": "letters/n17.mp3",
+  "audioWhere": "questions/q17.mp3",
+  "word": "ظفر",
+  "wordImage": "words/p_43.webp",
+  "wordAudio": "words/w17.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "above",
+  "similar": [
+   "ط",
+   "ض"
+  ],
+  "audioSound": "sounds/s15f.mp3",
+  "harakat": {
+   "fatha": "sounds/s15f.mp3",
+   "kasra": "sounds/s15k.mp3",
+   "damma": "sounds/s15d.mp3"
+  }
+ },
+ "ع": {
+  "name": "عين",
+  "display": "ع",
+  "audioName": "letters/n18.mp3",
+  "audioWhere": "questions/q18.mp3",
+  "word": "عسل",
+  "wordImage": "words/p_44.webp",
+  "wordAudio": "words/w18.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "غ",
+   "ح"
+  ],
+  "audioSound": "sounds/s16f.mp3",
+  "harakat": {
+   "fatha": "sounds/s16f.mp3",
+   "kasra": "sounds/s16k.mp3",
+   "damma": "sounds/s16d.mp3"
+  }
+ },
+ "غ": {
+  "name": "غين",
+  "display": "غ",
+  "audioName": "letters/n19.mp3",
+  "audioWhere": "questions/q19.mp3",
+  "word": "غراب",
+  "wordImage": "words/p_45.webp",
+  "wordAudio": "words/w19.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "above",
+  "similar": [
+   "ع",
+   "خ"
+  ],
+  "audioSound": "sounds/s17f.mp3",
+  "harakat": {
+   "fatha": "sounds/s17f.mp3",
+   "kasra": "sounds/s17k.mp3",
+   "damma": "sounds/s17d.mp3"
+  }
+ },
+ "ف": {
+  "name": "فاء",
+  "display": "ف",
+  "audioName": "letters/n20.mp3",
+  "audioWhere": "questions/q20.mp3",
+  "word": "فيل",
+  "wordImage": "words/p_46.webp",
+  "wordAudio": "words/w20.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "above",
+  "similar": [
+   "ق",
+   "غ"
+  ],
+  "audioSound": "sounds/s18f.mp3",
+  "harakat": {
+   "fatha": "sounds/s18f.mp3",
+   "kasra": "sounds/s18k.mp3",
+   "damma": "sounds/s18d.mp3"
+  }
+ },
+ "ق": {
+  "name": "قاف",
+  "display": "ق",
+  "audioName": "letters/n21.mp3",
+  "audioWhere": "questions/q21.mp3",
+  "word": "قلم",
+  "wordImage": "words/p_47.webp",
+  "wordAudio": "words/w21.mp3",
+  "wordStarts": true,
+  "dots": 2,
+  "dotsPosition": "above",
+  "similar": [
+   "ف",
+   "ك"
+  ],
+  "audioSound": "sounds/s19f.mp3",
+  "harakat": {
+   "fatha": "sounds/s19f.mp3",
+   "kasra": "sounds/s19k.mp3",
+   "damma": "sounds/s19d.mp3"
+  }
+ },
+ "ك": {
+  "name": "كاف",
+  "display": "ك",
+  "audioName": "letters/n22.mp3",
+  "audioWhere": "questions/q22.mp3",
+  "word": "كعبة",
+  "wordImage": "words/p_48.webp",
+  "wordAudio": "words/w22.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ل",
+   "ق"
+  ],
+  "audioSound": "sounds/s20f.mp3",
+  "harakat": {
+   "fatha": "sounds/s20f.mp3",
+   "kasra": "sounds/s20k.mp3",
+   "damma": "sounds/s20d.mp3"
+  }
+ },
+ "ل": {
+  "name": "لام",
+  "display": "ل",
+  "audioName": "letters/n23.mp3",
+  "audioWhere": "questions/q23.mp3",
+  "word": "لحم",
+  "wordImage": "words/p_49.webp",
+  "wordAudio": "words/w23.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ك",
+   "ا"
+  ],
+  "audioSound": "sounds/s21f.mp3",
+  "harakat": {
+   "fatha": "sounds/s21f.mp3",
+   "kasra": "sounds/s21k.mp3",
+   "damma": "sounds/s21d.mp3"
+  }
+ },
+ "م": {
+  "name": "ميم",
+  "display": "م",
+  "audioName": "letters/n24.mp3",
+  "audioWhere": "questions/q24.mp3",
+  "word": "مسجد",
+  "wordImage": "words/p_50.webp",
+  "wordAudio": "words/w24.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ه",
+   "و"
+  ],
+  "audioSound": "sounds/s22f.mp3",
+  "harakat": {
+   "fatha": "sounds/s22f.mp3",
+   "kasra": "sounds/s22k.mp3",
+   "damma": "sounds/s22d.mp3"
+  }
+ },
+ "ن": {
+  "name": "نون",
+  "display": "ن",
+  "audioName": "letters/n25.mp3",
+  "audioWhere": "questions/q25.mp3",
+  "word": "نخلة",
+  "wordImage": "words/p_51.webp",
+  "wordAudio": "words/w25.mp3",
+  "wordStarts": true,
+  "dots": 1,
+  "dotsPosition": "above",
+  "similar": [
+   "ب",
+   "ت",
+   "ي"
+  ],
+  "audioSound": "sounds/s23f.mp3",
+  "harakat": {
+   "fatha": "sounds/s23f.mp3",
+   "kasra": "sounds/s23k.mp3",
+   "damma": "sounds/s23d.mp3"
+  }
+ },
+ "ه": {
+  "name": "هاء",
+  "display": "هـ",
+  "audioName": "letters/n26.mp3",
+  "audioWhere": "questions/q26.mp3",
+  "word": "هدية",
+  "wordImage": "words/p_52.webp",
+  "wordAudio": "words/w26.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "م",
+   "ع"
+  ],
+  "audioSound": "sounds/s24f.mp3",
+  "harakat": {
+   "fatha": "sounds/s24f.mp3",
+   "kasra": "sounds/s24k.mp3",
+   "damma": "sounds/s24d.mp3"
+  }
+ },
+ "و": {
+  "name": "واو",
+  "display": "و",
+  "audioName": "letters/n27.mp3",
+  "audioWhere": "questions/q27.mp3",
+  "word": "ورد",
+  "wordImage": "words/p_53.webp",
+  "wordAudio": "words/w27.mp3",
+  "wordStarts": true,
+  "dots": 0,
+  "dotsPosition": "none",
+  "similar": [
+   "ر",
+   "ز",
+   "م"
+  ],
+  "audioSound": "sounds/s25f.mp3",
+  "harakat": {
+   "fatha": "sounds/s25f.mp3",
+   "kasra": "sounds/s25k.mp3",
+   "damma": "sounds/s25d.mp3"
+  }
+ },
+ "ي": {
+  "name": "ياء",
+  "display": "ي",
+  "audioName": "letters/n28.mp3",
+  "audioWhere": "questions/q28.mp3",
+  "word": "يد",
+  "wordImage": "words/p_54.webp",
+  "wordAudio": "words/w28.mp3",
+  "wordStarts": true,
+  "dots": 2,
+  "dotsPosition": "below",
+  "similar": [
+   "ب",
+   "ن",
+   "ت"
+  ],
+  "audioSound": "sounds/s26f.mp3",
+  "harakat": {
+   "fatha": "sounds/s26f.mp3",
+   "kasra": "sounds/s26k.mp3",
+   "damma": "sounds/s26d.mp3"
+  }
+ }
+}

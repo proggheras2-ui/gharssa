@@ -1,0 +1,21 @@
+@keyframes pop{0%{opacity:0;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}
+.npop{animation-name:npop}@keyframes npop{0%{opacity:0;transform:translateX(-50%) scale(.9)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+.toast{animation-name:tpop}@keyframes tpop{0%{opacity:0;transform:translateX(-50%) translateY(-8px)}100%{opacity:1;transform:translateX(-50%)}}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@keyframes okPulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes sheetUp{0%{transform:translateY(100%)}100%{transform:translateY(0)}}
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(-30px,120px) rotate(-200deg);opacity:0}}
+@keyframes peekUp{0%{transform:translateY(110%)}70%{transform:translateY(-6%)}100%{transform:translateY(0)}}
+@keyframes glow{0%{box-shadow:0 0 0 0 var(--pc)}50%{box-shadow:0 0 18px 4px var(--pc)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes slideIn{0%{opacity:0;transform:translateX(-24px)}100%{opacity:1;transform:none}}
+@keyframes flipIn{0%{opacity:0;transform:perspective(600px) rotateY(-70deg)}100%{opacity:1;transform:none}}
+@keyframes fade{0%{opacity:0}100%{opacity:1}}
+@keyframes lockShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}50%{transform:rotate(16deg)}75%{transform:rotate(-10deg)}}
+@keyframes unlock{0%{background:var(--g-gray);box-shadow:0 7px 0 var(--g-gray-d)}60%{background:var(--g-gray);box-shadow:0 7px 0 var(--g-gray-d)}100%{}}
+@keyframes countUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+.stat:nth-child(2){animation-delay:.35s}.stat:nth-child(3){animation-delay:.7s}
+
+.reduce *,.reduce *:before,.reduce *:after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}

@@ -42,6 +42,11 @@
    "show": true
   },
   {
+   "label": "رحلة غرس",
+   "href": "journey/",
+   "show": true
+  },
+  {
    "label": "التقارير",
    "href": "reports.html",
    "show": true
@@ -127,6 +132,14 @@
      "icon": "hand"
     }
    ]
+  },
+  {
+   "id": "journey",
+   "type": "journey",
+   "title": "رحلة غرس",
+   "tag": "جديد",
+   "desc": "دروس يومية قصيرة مع غروس، نتعلّم فيها حروف القرآن خطوة خطوة، ونسقي غرستنا كل يوم.",
+   "show": true
   },
   {
    "id": "stats",

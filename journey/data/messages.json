@@ -1,0 +1,79 @@
+{
+ "praise": [
+  "أحسنت!",
+  "رائع!",
+  "ممتاز!",
+  "بارك الله فيك!",
+  "أنت بطل!",
+  "ما شاء الله!"
+ ],
+ "praiseAudio": [
+  "praise/pr0.mp3",
+  "praise/pr1.mp3",
+  "praise/pr2.mp3",
+  "praise/pr3.mp3",
+  "praise/pr4.mp3",
+  "praise/pr5.mp3"
+ ],
+ "titles": {
+  "intro": [
+   "تعرّف على هذا الحرف",
+   "voice/t_intro.mp3"
+  ],
+  "sound": [
+   "ما صوت هذا الحرف؟",
+   "voice/t_sound.mp3"
+  ],
+  "listen": [
+   "اسمع واختر الحرف الصحيح",
+   "voice/t_listen.mp3"
+  ],
+  "picture": [
+   "بأيّ حرف تبدأ هذه الكلمة؟",
+   "voice/t_pic.mp3"
+  ],
+  "matchSound": [
+   "طابق كل حرف بصوته",
+   "voice/t_match_s.mp3"
+  ],
+  "matchPicture": [
+   "طابق كل حرف بصورته",
+   "voice/t_match_p.mp3"
+  ]
+ },
+ "voice": {
+  "hello": [
+   "أهلًا! أنا غروس. هيّا نبدأ رحلتنا مع الحروف!",
+   "voice/hello.mp3"
+  ],
+  "answer": [
+   "الإجابة الصحيحة",
+   "voice/answer.mp3"
+  ],
+  "combo5": [
+   "رائع! ٥ على التوالي!",
+   "voice/combo5.mp3"
+  ],
+  "combo10": [
+   "ما شاء الله! ١٠ على التوالي!",
+   "voice/combo10.mp3"
+  ],
+  "done": [
+   "أحسنت! أكملت الدرس!",
+   "voice/done.mp3"
+  ],
+  "again": [
+   "لا بأس، سنحاول مرة أخرى",
+   "voice/again.mp3"
+  ],
+  "start": [
+   "هيّا نبدأ!",
+   "voice/start.mp3"
+  ]
+ },
+ "pathHello": [
+  "هيّا نتعلّم حرفًا جديدًا!",
+  "غرستك تنتظر قطرات اليوم 💧",
+  "درس واحد يسقي غرستك!"
+ ]
+}
