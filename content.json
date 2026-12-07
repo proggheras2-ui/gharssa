@@ -92,11 +92,11 @@
      "icon": "book"
     },
     {
-     "title": "إتقان الحروف",
-     "desc": "تقييم الطلاب ومتابعة إتقانهم",
-     "href": "https://script.google.com/macros/s/AKfycbwtAZTJu0tl13PkE6D7NjqMbjtnZzopZAuQ5gwiIbdR5K9pMJHAbUBomCkAHujd7-vLyA/exec",
+     "title": "التقارير",
+     "desc": "تقرير إتقان الحروف وتقرير الحضور والغياب",
+     "href": "reports.html",
      "color": "t-yel",
-     "icon": "letters"
+     "icon": "report"
     },
     {
      "title": "الألعاب التعليمية",
