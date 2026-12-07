@@ -6,7 +6,7 @@
   var IMG = { gheras: BASE + 'img/gheras_h.png', ghars: BASE + 'img/ghars_h.png' };
   var AR = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var K = { P: ['حاضر', '#0AA4AD', '√'], L: ['متأخر', '#FDB515', 'م'], R: ['عن بعد', '#283370', 'ت'], E: ['غائب بعذر', '#8B93C0', '@'], A: ['غائب', '#DE4A52', 'x'], N: ['لم يُسجَّل', '#C9D3E0', '–'] };
+  var K = { P: ['حاضر', '#0AA4AD', '√'], L: ['متأخر', '#FDB515', 'م'], R: ['عن بعد', '#283370', 'ت'], E: ['غائب بعذر', 'rgba(222,74,82,.55)', '@'], A: ['غائب', '#DE4A52', 'x'], N: ['لم يُسجَّل', '#D9E2EE', '–'] };
   var pct = function (v) { return v == null ? '—' : AR(String(v).replace(/\.0$/, '')) + '٪'; };
   var lvl = function (x) { return x && /^\d/.test(x) ? 'المستوى ' + x : x; };
   var room = function (x) { return x && /^\d+$/.test(x) ? 'قاعة ' + x : x; };
@@ -110,7 +110,7 @@
       var den = n.P + n.A + n.R + n.L, rate = den ? Math.round((n.P + n.R + n.L) / den * 1000) / 10 : null;
       var abs = c.students.filter(function (s) { return s.s === 'A' || s.s === 'E' || s.s === 'L' || s.s === 'R' || !s.s; });
       return '<div class="g-cl"><div class="g-ch"><div><b>' + esc(c.teacher || '—') + '</b> <small>' + esc([room(c.room), lvl(c.level)].filter(Boolean).join(' · ')) + '</small></div>' +
-        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="g-chip" style="background:#0AA4AD">حاضر ' + AR(n.P) + '</span>' + (n.A ? '<span class="g-chip" style="background:#DE4A52">غائب ' + AR(n.A) + '</span>' : '') + (n.E ? '<span class="g-chip" style="background:#8B93C0">بعذر ' + AR(n.E) + '</span>' : '') + (n.R ? '<span class="g-chip" style="background:#283370">عن بعد ' + AR(n.R) + '</span>' : '') + (n.L ? '<span class="g-chip" style="background:#FDB515;color:#283370">متأخر ' + AR(n.L) + '</span>' : '') + (n.N ? '<span class="g-chip" style="background:#C9D3E0;color:#283370">لم يُحضَّر ' + AR(n.N) + '</span>' : '') + '<b style="margin-inline-start:6px">' + pct(rate) + '</b></div></div>' +
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="g-chip" style="background:#0AA4AD">حاضر ' + AR(n.P) + '</span>' + (n.A ? '<span class="g-chip" style="background:#DE4A52">غائب ' + AR(n.A) + '</span>' : '') + (n.E ? '<span class="g-chip" style="background:rgba(222,74,82,.55)">بعذر ' + AR(n.E) + '</span>' : '') + (n.R ? '<span class="g-chip" style="background:#283370">عن بعد ' + AR(n.R) + '</span>' : '') + (n.L ? '<span class="g-chip" style="background:#FDB515;color:#283370">متأخر ' + AR(n.L) + '</span>' : '') + (n.N ? '<span class="g-chip" style="background:#C9D3E0;color:#283370">لم يُحضَّر ' + AR(n.N) + '</span>' : '') + '<b style="margin-inline-start:6px">' + pct(rate) + '</b></div></div>' +
         (abs.length ? '<table><tbody>' + abs.map(function (s) { var k = s.s || 'N'; return '<tr><td>' + esc(s.name) + '</td><td style="width:120px"><span class="g-chip" style="background:' + K[k][1] + (k === 'N' || k === 'L' ? ';color:#283370' : '') + '">' + K[k][0] + '</span></td></tr>'; }).join('') + '</tbody></table>' : '<p class="g-note" style="padding:8px 14px">حضر جميع الطلاب ✓</p>') + '</div>';
     }).join('');
     var den = all.P + all.A + all.R + all.L, rate = den ? Math.round((all.P + all.R + all.L) / den * 1000) / 10 : null;
@@ -155,5 +155,76 @@
       setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(function () { f.remove(); ok(); }, 1500); }, 700);
     });
   }
-  window.GharsRep = { css: injectCSS, kidHTML: kidHTML, dailyHTML: dailyHTML, pdf: pdf, AR: AR, K: K };
+
+  /* التقرير اليومي للمشرف: صورة واحدة PNG بالأرقام الإجمالية (رسم مباشر على Canvas بلا مكتبات) */
+  function loadImg(src) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; }); }
+  function ensureFonts() {
+    var fs = [['700', 'Ruqiaround-Bold.otf'], ['500', 'Ruqiaround-Medium.otf']].map(function (f) {
+      try { var ff = new FontFace('RuqiaroundImg', 'url(' + BASE + 'fonts/' + f[1] + ')', { weight: f[0] }); return ff.load().then(function (x) { document.fonts.add(x); }, function () {}); } catch (e) { return 0; }
+    });
+    return Promise.all(fs);
+  }
+  function dailyTotals(D) {
+    var n = { P: 0, A: 0, E: 0, R: 0, L: 0, N: 0 }, total = 0, done = 0;
+    D.classes.forEach(function (c) { var k = 0; c.students.forEach(function (s) { n[s.s || 'N']++; total++; if (s.s) k++; }); if (k && k === c.students.length) done++; });
+    var den = n.P + n.A + n.R + n.L;
+    return { n: n, total: total, done: done, classes: D.classes.length, rate: den ? Math.round((n.P + n.R + n.L) / den * 1000) / 10 : null };
+  }
+  function dailyImage(D, opt) {
+    opt = opt || {}; var ac = opt.accent || '#0AA4AD', T = dailyTotals(D), W = 1080, H = 1350, F = 'RuqiaroundImg, Ruqiaround, sans-serif';
+    return Promise.all([ensureFonts(), loadImg(IMG.gheras), loadImg(IMG.ghars)]).then(function (r) {
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+      x.direction = 'rtl'; x.textBaseline = 'middle';
+      var rr = function (X, Y, w, h, rad, fill, stroke) { x.beginPath(); x.moveTo(X + rad, Y); x.arcTo(X + w, Y, X + w, Y + h, rad); x.arcTo(X + w, Y + h, X, Y + h, rad); x.arcTo(X, Y + h, X, Y, rad); x.arcTo(X, Y, X + w, Y, rad); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 3; x.stroke(); } };
+      var txt = function (s, X, Y, size, w, col, align) { x.font = (w || 700) + ' ' + size + 'px ' + F; x.fillStyle = col || '#283370'; x.textAlign = align || 'center'; x.fillText(s, X, Y); };
+      x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
+      // الكليشة: الشعاران فقط
+      var g = r[1], h2 = r[2];
+      if (g) { var gh = 92, gw = g.width * gh / g.height; x.drawImage(g, W - 70 - gw, 44, gw, gh); }
+      if (h2) { var hh = 100, hw = h2.width * hh / h2.height; x.drawImage(h2, 70, 40, hw, hh); }
+      ['#0AA4AD', '#FDB515', '#DE4A52'].forEach(function (c, i) { x.fillStyle = c; x.fillRect(W - (i + 1) * W / 3, 176, W / 3 + 1, 12); });
+      // العنوان
+      x.fillStyle = '#283370'; x.fillRect(0, 188, W, 190); x.fillStyle = ac; x.fillRect(0, 372, W, 8);
+      txt(opt.title || 'تقرير الحضور اليومي', W / 2, 262, 64, 700, '#FFFFFF');
+      txt(opt.dateText || '', W / 2, 330, 34, 500, '#FFFFFF');
+      // الدائرة
+      var cx = W / 2, cy = 560, R0 = 150;
+      x.lineWidth = 46; x.strokeStyle = '#EEF3F8'; x.beginPath(); x.arc(cx, cy, R0, 0, Math.PI * 2); x.stroke();
+      if (T.rate != null) { x.strokeStyle = ac; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, R0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * T.rate / 100); x.stroke(); x.lineCap = 'butt'; }
+      txt(T.rate == null ? '—' : pct(T.rate), cx, cy - 10, 72, 700);
+      txt('نسبة الحضور', cx, cy + 58, 30, 500, '#4a5488');
+      // البطاقات
+      var tiles = [['P', T.n.P], ['A', T.n.A], ['E', T.n.E], ['R', T.n.R], ['L', T.n.L], ['T', T.total]];
+      var tw = 300, th = 150, gap = 30, x0 = (W - (tw * 3 + gap * 2)) / 2, y0 = 780;
+      tiles.forEach(function (t, i) {
+        var col = i % 3, row = Math.floor(i / 3), X = W - x0 - (col + 1) * tw - col * gap, Y = y0 + row * (th + gap);
+        var c = t[0] === 'T' ? '#283370' : K[t[0]][1], lab = t[0] === 'T' ? 'إجمالي الطلاب' : K[t[0]][0];
+        rr(X, Y, tw, th, 26, '#FFFFFF', '#D9E2EE');
+        x.fillStyle = c; rr(X + tw - 22, Y + 30, 8, th - 60, 4, c);
+        txt(AR(t[1] || 0), X + tw / 2, Y + 62, 66, 700, t[0] === 'P' || t[0] === 'A' ? c : '#283370');
+        txt(lab, X + tw / 2, Y + 118, 28, 500, '#4a5488');
+      });
+      // سطر الفصول
+      var yL = y0 + 2 * th + gap + 50;
+      rr(90, yL - 40, W - 180, 80, 40, '#EEF3F8');
+      txt('الفصول المحضّرة: ' + AR(T.done) + ' من ' + AR(T.classes) + (T.n.N ? '   ·   لم يُحضَّر: ' + AR(T.n.N) + ' طالبًا' : '   ·   اكتمل التحضير ✓'), W / 2, yL, 32, 700);
+      if (opt.by) txt('أعدّه: ' + opt.by, W / 2, yL + 78, 26, 500, '#4a5488');
+      // التذييل: ألوان فقط
+      ['#DE4A52', '#FDB515', '#0AA4AD', '#283370'].forEach(function (c, i) { x.fillStyle = c; x.fillRect(W - (i + 1) * W / 4, H - 22, W / 4, 22); });
+      return cv;
+    });
+  }
+  function saveCanvas(cv, name) {
+    return new Promise(function (ok) {
+      cv.toBlob(function (b) {
+        var file; try { file = new File([b], name + '.png', { type: 'image/png' }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+          navigator.share({ files: [file], title: name }).then(ok, function () { dl(); });
+        } else dl();
+        function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name + '.png'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); ok(); }, 800); }
+      }, 'image/png');
+    });
+  }
+  function dailyPng(D, opt, name) { return dailyImage(D, opt).then(function (cv) { return saveCanvas(cv, name); }); }
+  window.GharsRep = { dailyImage: dailyImage, dailyPng: dailyPng, css: injectCSS, kidHTML: kidHTML, dailyHTML: dailyHTML, pdf: pdf, AR: AR, K: K };
 })();

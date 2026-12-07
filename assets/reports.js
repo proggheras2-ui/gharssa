@@ -78,7 +78,7 @@
     [].forEach.call(box.querySelectorAll('.rp-dl .btn'), function (b) {
       b.onclick = function () {
         var k = r.kids[+b.dataset.i], t = b.textContent; b.disabled = true; b.textContent = 'جارٍ التجهيز...';
-        R.pdf(R.kidHTML(k, r.cfg), 'تقرير-الحضور-' + k.name.split(' ').slice(0, 2).join('-')).then(function () { b.disabled = false; b.textContent = t; }, function () { b.disabled = false; b.textContent = 'تعذّر التحميل، حاول مرة أخرى'; });
+        R.pdf(R.kidHTML(k, r.cfg), 'ghars-attendance-report-' + (+b.dataset.i + 1)).then(function () { b.disabled = false; b.textContent = t; }, function () { b.disabled = false; b.textContent = 'تعذّر التحميل، حاول مرة أخرى'; });
       };
     });
     fit(); setTimeout(fit, 400); window.scrollTo(0, box.getBoundingClientRect().top + window.scrollY - 90);
