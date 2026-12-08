@@ -555,6 +555,10 @@ const VIEWS={
   <h3 class="sub">النصوص وروابط السداد</h3>
   <div class="grid2"><div class="f">عنوان الاستمارة<input data-c="title" value="${esc(c.title||'')}"></div><div class="f">نص الترحيب<input data-c="intro" value="${esc(c.intro||'')}"></div></div>
   <div class="f">التعريف بالبرنامج (يظهر في بداية التسجيل، كل سطر نقطة)<textarea data-c="about" rows="6">${esc(c.about||'')}</textarea></div>
+  <h3 class="sub">الرسوم والخصم (بطاقة بعد رقم الهوية)</h3>
+  <div class="f">الرسوم (كل بند في سطر، مثل: رسوم البرنامج: ٩٠٠ ريال)<textarea id="rgFees" rows="3">${esc(((c.fees||{}).lines||[]).join('\n'))}</textarea></div>
+  <div class="grid2"><div class="f">نص خصم السداد المبكر<input id="rgDisc" value="${esc((c.fees||{}).discount||'')}"></div><div class="f">انتهاء مدة الخصم<input id="rgUntil" value="${esc((c.fees||{}).until||'')}" placeholder="مثال: ينتهي الخصم ١٥ جمادى الآخرة"></div></div>
+  <div class="f">سياسة البرنامج والتنويه (مخفية، تُفتح برابط في خطوة الاشتراطات)<textarea data-c="policy" rows="6">${esc(c.policy||'')}</textarea></div>
   <div class="f">نص الإقرار قبل الإرسال<textarea data-c="consent" rows="2">${esc(c.consent||'')}</textarea></div>
   <div class="f">رسالة التأكيد بعد الإرسال<textarea data-c="doneMsg" rows="2">${esc(c.doneMsg||'')}</textarea></div>
   <div class="grid2"><div class="f">رابط سداد رسوم البرنامج<input type="url" dir="ltr" data-c="payProgram" value="${esc(c.payProgram||'')}" placeholder="https://"></div><div class="f">رابط سداد رسوم النقل<input type="url" dir="ltr" data-c="payTransport" value="${esc(c.payTransport||'')}" placeholder="https://"></div></div>
@@ -571,7 +575,7 @@ const VIEWS={
     <div class="grid2" style="margin-top:6px">${f.type==='note'?'':f.type==='counts'||f.type==='health'?`<div class="f">الأعمدة (عمود في كل سطر)<textarea data-s="${i}" data-f="${j}" data-k="cols" rows="2">${esc((f.cols||[]).join('\n'))}</textarea></div>`:`<div class="f">العمود في الشيت ${colMark(f.col||f.label)}<input list="rgHeads" data-s="${i}" data-f="${j}" data-k="col" value="${esc(f.col||'')}"></div>`}<div class="f">نص المساعدة<input data-s="${i}" data-f="${j}" data-k="help" value="${esc(f.help||'')}"></div></div>
     ${HAS_OPT.includes(f.type)?`<div class="f">الخيارات (خيار في كل سطر${f.type==='health'?'، وضع * بعد الحالة التي تحتاج توضيحاً':''})<textarea data-s="${i}" data-f="${j}" data-k="options" rows="3">${esc((f.options||[]).join('\n'))}</textarea></div>${f.type!=='health'?`<label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="other" ${f.other?'checked':''}> إضافة خيار «غير ذلك» مع حقل نصي</label>`:''}`:''}
     ${f.type==='counts'?`<div class="f">عناوين الأرقام (عنوان في كل سطر)<textarea data-s="${i}" data-f="${j}" data-k="parts" rows="3">${esc((f.parts||[]).join('\n'))}</textarea></div>`:''}
-    ${f.type==='checks'?`<label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="split" ${f.split?'checked':''}> كل خيار في عمود مستقل بالشيت</label><label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="all" ${f.all?'checked':''}> يجب اختيار كل الخيارات (موافقة على كل البنود)</label>`:''}${['text','textarea'].includes(f.type)?`<label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="geo" ${f.geo?'checked':''}> زر «استخدم موقعي الحالي»</label>`:''}${f.key?'<p class="help">🔑 حقل البحث برقم الهوية ومنع التكرار</p>':''}${f.verify?'<p class="help">📱 يُستخدم آخر ٤ أرقام منه للتحقق قبل تعديل البيانات</p>':f.type==='tel'?`<button class="btn sm g" data-vf="${i},${j}">اجعله جوال التحقق</button>`:''}
+    ${f.type==='checks'?`<div class="f">خيارات منفردة لا تجتمع مع غيرها (سطر لكل خيار، مثل: أول مرة)<textarea data-s="${i}" data-f="${j}" data-k="exclusive" rows="2">${esc((f.exclusive||[]).join('\n'))}</textarea></div>`:''}${f.type==='checks'?`<label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="split" ${f.split?'checked':''}> كل خيار في عمود مستقل بالشيت</label><label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="all" ${f.all?'checked':''}> يجب اختيار كل الخيارات (موافقة على كل البنود)</label>`:''}${['text','textarea'].includes(f.type)?`<label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="geo" ${f.geo?'checked':''}> زر «استخدم موقعي الحالي»</label>`:''}${f.key?'<p class="help">🔑 حقل البحث برقم الهوية ومنع التكرار</p>':''}${f.verify?'<p class="help">📱 يُستخدم آخر ٤ أرقام منه للتحقق قبل تعديل البيانات</p>':f.type==='tel'?`<button class="btn sm g" data-vf="${i},${j}">اجعله جوال التحقق</button>`:''}
    </div>`).join('')}
    <button class="btn sm" data-af="${i}">+ إضافة سؤال</button></div>`).join('')}</div>
   <div class="row" style="margin:10px 0 18px"><button class="btn g" id="rgAS">+ إضافة خطوة</button></div>
@@ -584,7 +588,7 @@ const VIEWS={
   function bind(){
    P.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{c[i.dataset.c]=i.type==='checkbox'?i.checked:i.type==='number'?+i.value:i.value.trim()});
    P.querySelectorAll('[data-s][data-k]').forEach(i=>i.onchange=()=>{const st=c.steps[+i.dataset.s],o=i.dataset.f!=null?st.fields[+i.dataset.f]:st,k=i.dataset.k;
-    const v=i.type==='checkbox'?i.checked:['options','cols','parts'].includes(k)?lines(i.value):i.value;o[k]=v;
+    const v=i.type==='checkbox'?i.checked:['options','cols','parts','exclusive'].includes(k)?lines(i.value):i.value;o[k]=v;
     if(k==='type'){if(['select','pills','radio','checks'].includes(v)&&!o.options)o.options=['خيار ١','خيار ٢'];if(v==='counts'&&!o.parts){o.parts=['','',''];o.cols=['','','']}draw()}
     if(k==='hidden')draw()});
    P.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.mv.split(',').map(Number),j=i+d;if(j<0||j>=c.steps.length)return;[c.steps[i],c.steps[j]]=[c.steps[j],c.steps[i]];draw()});
@@ -593,6 +597,7 @@ const VIEWS={
    P.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.df.split(',').map(Number);if(!confirm('حذف هذا السؤال؟'))return;c.steps[i].fields.splice(j,1);draw()});
    P.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{c.steps[+b.dataset.af].fields.push({id:'n'+Date.now().toString(36),label:'سؤال جديد',type:'text',required:true,col:''});draw()});
    P.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.vf.split(',').map(Number);allF().forEach(f=>delete f.verify);c.steps[i].fields[j].verify=true;draw()});
+   const fz=()=>{c.fees={lines:$('#rgFees').value.split('\n').map(x=>x.trim()).filter(Boolean),discount:$('#rgDisc').value.trim(),until:$('#rgUntil').value.trim()}};['#rgFees','#rgDisc','#rgUntil'].forEach(q=>$(q).onchange=fz);
    $('#rgAS').onclick=()=>{c.steps.push({id:'s'+Date.now().toString(36),title:'خطوة جديدة',desc:'',fields:[]});draw()};
    $('#rgSave').onclick=async()=>{const miss=allF().filter(f=>f.type!=='note'&&!['counts','health'].includes(f.type)&&!String(f.col||'').trim());miss.forEach(f=>f.col=f.label);try{await api('reg.save',{cfg:c});toast('تم حفظ الاستمارة ✓')}catch(e){toast(e.msg||e.message,1)}};
    $('#rgImp').onclick=async()=>{if(!confirm('سيتم جلب أسئلة نموذج Google التي لم تُضف بعد ووضعها في خطوات حسب أقسام النموذج. متابعة؟'))return;try{const x=await api('reg.import');Object.assign(c,x.cfg);toast(x.added?'أُضيف '+x.added+' سؤالاً ✓ راجعها ثم احفظ':'لا توجد أسئلة جديدة');draw()}catch(e){toast(e.msg||e.message,1)}};

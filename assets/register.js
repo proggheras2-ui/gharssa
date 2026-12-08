@@ -44,6 +44,11 @@
     '.rg-pay b{display:block;font-size:18px}.rg-pay small{display:block;font-size:14px;color:#5A6390}.rg-pay .ar{margin-inline-start:auto;font-size:22px;font-weight:700}',
     '.rg-about{border:2px solid #D9E2EE;border-radius:20px;background:#F6F8FB;overflow:hidden}.rg-about summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;font-weight:700;color:#283370;font-size:17px}.rg-about summary::-webkit-details-marker{display:none}.rg-about summary svg{width:24px;height:24px;color:#0AA4AD;flex:none}.rg-about summary:after{content:"⌄";margin-inline-start:auto;transition:transform .2s}.rg-about[open] summary:after{transform:rotate(180deg)}',
     '.rg-ab{padding:0 16px 14px;max-height:300px;overflow:auto;line-height:1.9;color:#283370}.rg-ab p{margin:0 0 6px;padding-inline-start:14px;position:relative}.rg-ab p:before{content:"";position:absolute;right:0;top:12px;width:6px;height:6px;border-radius:50%;background:#FDB515}.rg-ab a{color:#07818A;font-weight:700}',
+    '.rg-fee{border:2px solid #FDB515;background:#FFF8E6;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}',
+    '.rg-fh{display:flex;align-items:center;gap:10px;font-size:19px;color:#283370}.rg-fh svg{width:30px;height:30px}',
+    '.rg-fee ul{margin:0;padding:0 22px 0 0;line-height:1.9;color:#283370;font-weight:700}.rg-fee li::marker{color:#D9960A}',
+    '.rg-disc{background:#0AA4AD;color:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.rg-disc .tag{align-self:flex-start;background:#FDB515;color:#283370;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}.rg-disc b{font-size:17px;line-height:1.7}.rg-disc small{font-size:15px;opacity:.95;font-weight:700}',
+    '.rg-pol{font:inherit;display:flex;align-items:center;gap:10px;width:100%;border:2px dashed #0AA4AD;background:#DDF4F5;color:#07818A;border-radius:16px;padding:12px 14px;font-weight:700;font-size:16px;cursor:pointer;text-align:right}.rg-pol svg{width:24px;height:24px;flex:none}',
     '.rg-gentle{background:#DDF4F5;color:#07818A;border-radius:16px;padding:12px 14px;font-weight:700;line-height:1.8}',
     '.rg-note{background:#EEF3F8;border-radius:16px;padding:12px 14px;color:#283370}.rg-note b{display:block;margin-bottom:2px}',
     '.rg-err{color:#B5343C;font-size:14px;font-weight:700;min-height:0}.rg-f.bad .rg-in,.rg-f.bad .rg-pill,.rg-f.bad .rg-ck,.rg-f.bad .rg-hb{border-color:#DE4A52}',
@@ -81,6 +86,18 @@
     var link = function (x) { return esc(x).replace(/(https?:\/\/[^\s<]+)/g, function (u) { var lbl = /wa\.me/.test(u) ? 'تواصل عبر واتساب' : 'افتح الرابط'; return '<a href="' + u + '" target="_blank" rel="noopener">' + lbl + '</a>'; }); };
     return '<details class="rg-about" open><summary>' + IC.info + 'تعرّف على برنامج غرس</summary><div class="rg-ab">' + lines.map(function (x) { return '<p>' + link(x.replace(/^\d+[.)-]\s*/, '')) + '</p>'; }).join('') + '</div></details>';
   };
+  // بطاقة الرسوم والخصم: بعد الهوية مباشرة، واضحة ومرتبة
+  var feesCard = function () {
+    var F = cfg.fees || {}; var L = (F.lines || []).filter(Boolean); if (!L.length && !F.discount) return '';
+    return '<div class="rg-fee"><div class="rg-fh">' + IC.card + '<b>رسوم البرنامج</b></div><ul>' + L.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+      (F.discount ? '<div class="rg-disc"><span class="tag">خصم السداد المبكر</span><b>' + esc(F.discount) + '</b>' + (F.until ? '<small>' + esc(F.until) + '</small>' : '') + '</div>' : '') + '</div>';
+  };
+  var policyLink = function () { return cfg.policy ? '<button type="button" class="rg-pol" id="rgPol">' + IC.info + 'اقرأ سياسة البرنامج والتنويه كاملة</button>' : ''; };
+  var policyModal = function () {
+    var m = D.createElement('div'); m.className = 'rg-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="rg-mb" style="text-align:right;max-width:560px"><h3>سياسة البرنامج</h3><div class="rg-terms" style="max-height:55vh">' + String(cfg.policy).split(/\n+/).filter(Boolean).map(function (l) { return '<p style="margin:0 0 8px">' + esc(l) + '</p>'; }).join('') + '</div><button class="rg-btn" type="button">قرأت السياسة</button></div>';
+    D.body.appendChild(m); m.querySelector('button').onclick = function () { m.remove(); }; m.onclick = function (e) { if (e.target === m) m.remove(); };
+  };
   var tel9 = function (v) { var x = dig(v); if (/^(00)?966/.test(x)) x = x.replace(/^(00)?966/, ''); if (x.charAt(0) === '0') x = x.slice(1); return x.slice(0, 9); };
   var geoBtn = function (f) { return f.geo ? '<button type="button" class="rg-geo">' + IC.pin + '<span> استخدم موقعي الحالي</span></button>' : ''; };
   var cfg = null, steps = [], d = {}, mode = 'new', p4 = '', si = 0, keyF = null, verF = null;
@@ -110,22 +127,30 @@
     box.innerHTML = '<div class="rg"><div class="rg-top"><h2>' + esc(cfg.title) + '</h2>' + (pos === 0 ? '<p>' + esc(cfg.intro) + '</p>' : '') +
       '<div class="rg-steps" aria-hidden="true">' + Array.apply(null, Array(n)).map(function (_, i) { return '<i class="' + (i < pos ? 'done' : i === pos ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
       '<div class="rg-sl">الخطوة ' + AR(pos + 1) + ' من ' + AR(n) + '</div></div>' +
-      '<div class="rg-body"><h3 class="rg-st">' + esc(title) + '</h3>' + (desc ? '<p class="rg-sd">' + esc(desc) + '</p>' : '') + body + '</div><div class="rg-ft">' + foot + '</div></div>';
+      '<div class="rg-body">' + (title ? '<h3 class="rg-st">' + esc(title) + '</h3>' : '') + (desc ? '<p class="rg-sd">' + esc(desc) + '</p>' : '') + body + '</div><div class="rg-ft">' + foot + '</div></div>';
     var top = box.getBoundingClientRect().top + scrollY - 90; if (scrollY > top) scrollTo({ top: top, behavior: 'smooth' });
   }
 
   /* ---------- الخطوة الأولى: رقم الهوية ---------- */
   function idStep() {
-    frame(keyF ? keyF.label : 'رقم الهوية', 'نتحقق أولاً: إن كان ابنك مسجّلاً مسبقاً نعرض بياناته لتحديثها بدل تسجيله مرتين.',
-      about() + '<div class="rg-f"><input class="rg-in rg-big" id="rgId" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="١٠ أرقام" aria-label="رقم الهوية" value="' + esc(d[keyF.id] || '') + '"><div class="rg-err" id="rgIdE" role="alert"></div></div><div id="rgIdX"></div>',
+    var types = keyF.idTypes || []; if (types.length && !d.__idType) d.__idType = types[0];
+    frame('', '',
+      about() + '<h3 class="rg-st">' + esc(keyF ? keyF.label : 'رقم الهوية') + '</h3><p class="rg-sd">نتحقق أولاً: إن كان ابنك مسجّلاً مسبقاً نعرض بياناته لتحديثها بدل تسجيله مرتين.</p>' +
+      (types.length ? '<div class="rg-f"><span class="rg-lb">نوع الهوية</span><div class="rg-pills" id="rgIdT">' + types.map(function (t) { return '<button type="button" class="rg-pill' + (t === d.__idType ? ' on' : '') + '" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div></div>' : '') +
+      '<div class="rg-f"><input class="rg-in rg-big" id="rgId" autocomplete="off" aria-label="رقم الهوية" value="' + esc(d[keyF.id] || '') + '"><div class="rg-err" id="rgIdE" role="alert"></div></div><div id="rgIdX"></div>',
       '<button class="rg-btn" type="button" id="rgIdGo">تحقّق ومتابعة</button>', 0);
     var inp = D.getElementById('rgId'), go = D.getElementById('rgIdGo'), err = D.getElementById('rgIdE'), x = D.getElementById('rgIdX');
+    var pass = function () { return d.__idType === 'جواز سفر'; };
+    var norm = function (v) { var t = String(v || '').replace(/[٠-٩]/g, function (q) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(q); }).toUpperCase(); return pass() ? t.replace(/[^A-Z0-9]/g, '').slice(0, 20) : t.replace(/\D/g, '').slice(0, 10); };
+    var mode0 = function () { inp.setAttribute('inputmode', pass() ? 'text' : 'numeric'); inp.placeholder = pass() ? 'رقم الجواز' : '١٠ أرقام'; inp.maxLength = pass() ? 20 : 10; inp.value = norm(inp.value); };
+    mode0();
+    D.querySelectorAll('#rgIdT .rg-pill').forEach(function (b) { b.onclick = function () { D.querySelectorAll('#rgIdT .rg-pill').forEach(function (y) { y.classList.remove('on'); }); b.classList.add('on'); d.__idType = b.dataset.v; mode0(); err.textContent = ''; x.innerHTML = ''; inp.focus(); }; });
     var check = function () {
-      var id = dig(inp.value); if (id.length !== 10) { err.textContent = 'رقم الهوية يجب أن يكون ١٠ أرقام'; inp.focus(); return; }
+      var id = norm(inp.value); if (pass() ? id.length < 5 : id.length !== 10) { err.textContent = pass() ? 'اكتب رقم الجواز كاملاً' : 'رقم الهوية يجب أن يكون ١٠ أرقام'; inp.focus(); return; }
       err.textContent = ''; go.disabled = true; go.textContent = 'جارٍ التحقق…';
       if (!fresh) { waiting = check; return; }
       started = true;
-      api('reg.lookup', { id: id }).then(function (r) {
+      api('reg.lookup', { id: id, idType: d.__idType }).then(function (r) {
         go.disabled = false; go.textContent = 'تحقّق ومتابعة';
         if (!r.ok) { err.textContent = r.error; return; }
         d[keyF.id] = id;
@@ -134,7 +159,7 @@
         verify(id);
       });
     };
-    inp.oninput = function () { inp.value = dig(inp.value).slice(0, 10); err.textContent = ''; x.innerHTML = ''; if (inp.value.length === 10) check(); };
+    inp.oninput = function () { inp.value = norm(inp.value); err.textContent = ''; x.innerHTML = ''; if (!pass() && inp.value.length === 10) check(); };
     inp.onkeydown = function (e) { if (e.key === 'Enter') check(); };
     go.onclick = check; setTimeout(function () { inp.focus(); }, 200);
   }
@@ -147,7 +172,7 @@
     var send = function () {
       var v = dig(p.value); if (v.length !== 4) { e.textContent = 'اكتب ٤ أرقام'; return; }
       go.disabled = true; go.textContent = 'جارٍ التحقق…';
-      api('reg.lookup', { id: id, p4: v }).then(function (r) {
+      api('reg.lookup', { id: id, p4: v, idType: d.__idType }).then(function (r) {
         go.disabled = false; go.textContent = 'عرض البيانات';
         if (!r.ok) { e.textContent = r.error; return; }
         p4 = v; mode = 'edit'; Object.keys(r.data || {}).forEach(function (k) { if (r.data[k] !== '' && r.data[k] != null) d[k] = r.data[k]; });
@@ -167,9 +192,11 @@
   function step() {
     var st = steps[si]; var fields = st.fields.filter(function (f) { return !f.key; });
     if (!fields.length) { si++; return si < steps.length ? step() : review(); }
-    frame(st.title, st.desc, (mode === 'edit' && si === 0 ? '<div class="rg-ban ok">تعديل بيانات طالب مسجّل. غيّر ما تريد ثم احفظ في الخطوة الأخيرة.</div>' : '') + fields.map(field).join(''),
+    var hasTerms = fields.some(function (f) { return f.split || f.all; });
+    frame(st.title, st.desc, (mode === 'edit' && si === 0 ? '<div class="rg-ban ok">تعديل بيانات طالب مسجّل. غيّر ما تريد ثم احفظ في الخطوة الأخيرة.</div>' : '') + (si === 0 ? feesCard() : '') + (hasTerms ? policyLink() : '') + fields.map(field).join(''),
       '<button class="rg-btn w" type="button" id="rgBack">→ رجوع</button><button class="rg-btn" type="button" id="rgNext">التالي</button>', si + 1);
     fields.forEach(bind);
+    var pl = D.getElementById('rgPol'); if (pl) pl.onclick = policyModal;
     D.getElementById('rgBack').onclick = function () { if (si === 0) idStep(); else { si--; step(); } };
     D.getElementById('rgNext').onclick = function () { if (validate(fields)) { si++; si < steps.length ? step() : review(); } };
   }
@@ -230,7 +257,14 @@
       w.querySelectorAll('.rg-pill').forEach(function (b) { b.onclick = function () { w.querySelectorAll('.rg-pill').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); }); b.classList.add('on'); b.setAttribute('aria-checked', 'true'); var o = b.dataset.v === '__o'; if (oth) { oth.hidden = !o; if (o) oth.focus(); } set(o ? (oth ? oth.value : '') : b.dataset.v); }; });
       if (oth) oth.oninput = function () { set(oth.value); };
     }
-    if (f.type === 'checks') w.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.onchange = function () { c.parentNode.classList.toggle('on', c.checked); set([].slice.call(w.querySelectorAll('input:checked')).map(function (x) { return x.value; })); }; });
+    if (f.type === 'checks') {
+      var ex = f.exclusive || [];
+      var lock = function () { var exOn = [].slice.call(w.querySelectorAll('input:checked')).some(function (x) { return ex.indexOf(x.value) >= 0; }); w.querySelectorAll('input[type=checkbox]').forEach(function (x) { var dis = exOn && ex.indexOf(x.value) < 0; x.disabled = dis; x.parentNode.style.opacity = dis ? .45 : ''; }); };
+      w.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.onchange = function () {
+        if (c.checked && ex.indexOf(c.value) >= 0) w.querySelectorAll('input[type=checkbox]').forEach(function (x) { if (x !== c) { x.checked = false; x.parentNode.classList.remove('on'); } });
+        c.parentNode.classList.toggle('on', c.checked); lock(); set([].slice.call(w.querySelectorAll('input:checked')).map(function (x) { return x.value; })); }; });
+      lock();
+    }
     if (f.type === 'counts') w.querySelectorAll('input').forEach(function (c) { c.oninput = function () { c.value = dig(c.value).slice(0, 2); var a = Array.isArray(d[f.id]) ? d[f.id].slice() : ['', '', '']; a[+c.dataset.i] = c.value; set(a); }; });
     if (f.type === 'health') {
       var hc = w.querySelector('.rg-hc');
@@ -279,7 +313,7 @@
     send.onclick = function () {
       send.disabled = true; send.textContent = 'جارٍ الإرسال…';
       var out = {}; steps.forEach(function (st) { st.fields.forEach(function (f) { if (f.type === 'note') return; var w = D.getElementById('w_' + f.id); if (!shown(f)) return; var v = d[f.id]; if (f.type === 'health' && v) v = { list: v.list, detail: v.detail }; if (v !== undefined) out[f.id] = v; }); });
-      out[keyF.id] = d[keyF.id];
+      out[keyF.id] = d[keyF.id]; out.__idType = d.__idType || '';
       api('reg.submit', { data: out, p4: p4 }).then(function (r) {
         if (!r.ok) { send.disabled = false; send.textContent = mode === 'edit' ? 'حفظ وتحديث البيانات' : 'إرسال التسجيل'; D.getElementById('rgSE').textContent = r.error || 'تعذّر الإرسال'; return; }
         done(r, nameF);
