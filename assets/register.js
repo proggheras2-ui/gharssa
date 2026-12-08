@@ -42,6 +42,8 @@
     '.rg-pay{display:flex;align-items:center;gap:14px;text-align:right;text-decoration:none;border-radius:20px;padding:14px 16px;color:#283370;background:#FFF3D6;border:2px solid #FDB515;box-shadow:0 5px 0 #D9960A;transition:transform .12s}.rg-pay:active{transform:translateY(4px);box-shadow:0 1px 0 #D9960A}',
     '.rg-pay.t{background:#E8EAF4;border-color:#283370;box-shadow:0 5px 0 #1B2350}.rg-pay .pi{width:52px;height:52px;border-radius:16px;background:#FDB515;display:grid;place-items:center;flex:none}.rg-pay.t .pi{background:#283370;color:#fff}.rg-pay .pi svg{width:28px;height:28px}',
     '.rg-pay b{display:block;font-size:18px}.rg-pay small{display:block;font-size:14px;color:#5A6390}.rg-pay .ar{margin-inline-start:auto;font-size:22px;font-weight:700}',
+    '.rg-about{border:2px solid #D9E2EE;border-radius:20px;background:#F6F8FB;overflow:hidden}.rg-about summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;font-weight:700;color:#283370;font-size:17px}.rg-about summary::-webkit-details-marker{display:none}.rg-about summary svg{width:24px;height:24px;color:#0AA4AD;flex:none}.rg-about summary:after{content:"⌄";margin-inline-start:auto;transition:transform .2s}.rg-about[open] summary:after{transform:rotate(180deg)}',
+    '.rg-ab{padding:0 16px 14px;max-height:300px;overflow:auto;line-height:1.9;color:#283370}.rg-ab p{margin:0 0 6px;padding-inline-start:14px;position:relative}.rg-ab p:before{content:"";position:absolute;right:0;top:12px;width:6px;height:6px;border-radius:50%;background:#FDB515}.rg-ab a{color:#07818A;font-weight:700}',
     '.rg-gentle{background:#DDF4F5;color:#07818A;border-radius:16px;padding:12px 14px;font-weight:700;line-height:1.8}',
     '.rg-note{background:#EEF3F8;border-radius:16px;padding:12px 14px;color:#283370}.rg-note b{display:block;margin-bottom:2px}',
     '.rg-err{color:#B5343C;font-size:14px;font-weight:700;min-height:0}.rg-f.bad .rg-in,.rg-f.bad .rg-pill,.rg-f.bad .rg-ck,.rg-f.bad .rg-hb{border-color:#DE4A52}',
@@ -69,19 +71,39 @@
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>',
     card: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="#283370" stroke-width="2.2"/><path stroke="#283370" stroke-width="2.6" d="M2.5 10h19"/><path stroke="#283370" stroke-width="2.2" stroke-linecap="round" d="M6.5 15h4"/></svg>',
     bus: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path stroke="currentColor" stroke-width="2.2" d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r="1.2" fill="currentColor"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/></svg>',
+    info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M12 11v6M12 7.5v.1"/></svg>',
     check: '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:46px;height:46px"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+  };
+  // التعريف بالبرنامج في بداية التسجيل (الروابط تصير قابلة للضغط)
+  var about = function () {
+    var t = String(cfg.about || '').trim(); if (!t) return '';
+    var lines = t.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var link = function (x) { return esc(x).replace(/(https?:\/\/[^\s<]+)/g, function (u) { var lbl = /wa\.me/.test(u) ? 'تواصل عبر واتساب' : 'افتح الرابط'; return '<a href="' + u + '" target="_blank" rel="noopener">' + lbl + '</a>'; }); };
+    return '<details class="rg-about" open><summary>' + IC.info + 'تعرّف على برنامج غرس</summary><div class="rg-ab">' + lines.map(function (x) { return '<p>' + link(x.replace(/^\d+[.)-]\s*/, '')) + '</p>'; }).join('') + '</div></details>';
   };
   var tel9 = function (v) { var x = dig(v); if (/^(00)?966/.test(x)) x = x.replace(/^(00)?966/, ''); if (x.charAt(0) === '0') x = x.slice(1); return x.slice(0, 9); };
   var geoBtn = function (f) { return f.geo ? '<button type="button" class="rg-geo">' + IC.pin + '<span> استخدم موقعي الحالي</span></button>' : ''; };
   var cfg = null, steps = [], d = {}, mode = 'new', p4 = '', si = 0, keyF = null, verF = null;
-  box.innerHTML = '<div class="rg"><div class="rg-load">جارٍ تحميل الاستمارة…</div></div>';
-  api('reg.cfg').then(function (r) {
-    if (!r.ok) { box.innerHTML = '<div class="rg"><div class="rg-body"><div class="rg-ban bad">' + esc(r.error || 'تعذّر تحميل الاستمارة') + '</div></div></div>'; return; }
-    cfg = r.cfg; steps = cfg.steps;
+  // تظهر الاستمارة فوراً: آخر إعدادات محفوظة على الجهاز (أو افتراضية)، وتُحدَّث بهدوء من الخادم
+  var KEY = 'ghars_reg_cfg', fresh = false, started = false;
+  var use = function (c) {
+    cfg = c; steps = cfg.steps; keyF = verF = null;
     steps.forEach(function (st) { st.fields.forEach(function (f) { if (f.key) keyF = f; if (f.verify) verF = f; if (f.def != null && d[f.id] == null) d[f.id] = f.def; }); });
-    if (!cfg.open) { box.innerHTML = '<div class="rg"><div class="rg-top"><h2>' + esc(cfg.title) + '</h2></div><div class="rg-body"><div class="rg-ban info">' + esc(cfg.closedMsg) + '</div></div></div>'; return; }
-    idStep();
+    if (!keyF) keyF = { id: 'kid', label: 'رقم هوية الطالب', key: true };
+  };
+  var closed = function () { box.innerHTML = '<div class="rg"><div class="rg-top"><h2>' + esc(cfg.title) + '</h2></div><div class="rg-body"><div class="rg-ban info">' + esc(cfg.closedMsg) + '</div></div></div>'; };
+  var cached = null; try { cached = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+  use(cached || { title: 'سجّل ابنك الآن', intro: '', about: '', open: true, steps: [] });
+  if (cfg.open === false) closed(); else idStep();
+  api('reg.cfg').then(function (r) {
+    if (!r.ok) { if (!cached) { var x = D.getElementById('rgIdX'); if (x) x.innerHTML = '<div class="rg-ban bad">' + esc(r.error || 'تعذّر الاتصال، حدّث الصفحة') + '</div>'; } return; }
+    try { localStorage.setItem(KEY, JSON.stringify(r.cfg)); } catch (e) { }
+    var same = cached && JSON.stringify(cached) === JSON.stringify(r.cfg); fresh = true; use(r.cfg);
+    if (!cfg.open) return closed();
+    if (!same && !started) { var v = D.getElementById('rgId') ? D.getElementById('rgId').value : ''; idStep(); if (v) D.getElementById('rgId').value = v; }
+    if (waiting) { var w = waiting; waiting = null; w(); }
   });
+  var waiting = null;
 
   function frame(title, desc, body, foot, pos) {
     var n = steps.length + 2;
@@ -95,12 +117,14 @@
   /* ---------- الخطوة الأولى: رقم الهوية ---------- */
   function idStep() {
     frame(keyF ? keyF.label : 'رقم الهوية', 'نتحقق أولاً: إن كان ابنك مسجّلاً مسبقاً نعرض بياناته لتحديثها بدل تسجيله مرتين.',
-      '<div class="rg-f"><input class="rg-in rg-big" id="rgId" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="١٠ أرقام" aria-label="رقم الهوية" value="' + esc(d[keyF.id] || '') + '"><div class="rg-err" id="rgIdE" role="alert"></div></div><div id="rgIdX"></div>',
+      about() + '<div class="rg-f"><input class="rg-in rg-big" id="rgId" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="١٠ أرقام" aria-label="رقم الهوية" value="' + esc(d[keyF.id] || '') + '"><div class="rg-err" id="rgIdE" role="alert"></div></div><div id="rgIdX"></div>',
       '<button class="rg-btn" type="button" id="rgIdGo">تحقّق ومتابعة</button>', 0);
     var inp = D.getElementById('rgId'), go = D.getElementById('rgIdGo'), err = D.getElementById('rgIdE'), x = D.getElementById('rgIdX');
     var check = function () {
       var id = dig(inp.value); if (id.length !== 10) { err.textContent = 'رقم الهوية يجب أن يكون ١٠ أرقام'; inp.focus(); return; }
       err.textContent = ''; go.disabled = true; go.textContent = 'جارٍ التحقق…';
+      if (!fresh) { waiting = check; return; }
+      started = true;
       api('reg.lookup', { id: id }).then(function (r) {
         go.disabled = false; go.textContent = 'تحقّق ومتابعة';
         if (!r.ok) { err.textContent = r.error; return; }
@@ -229,6 +253,7 @@
       if (f.required && f.type !== 'file') {
         if (f.type === 'counts') { if (!Array.isArray(v) || v.length < (f.parts || []).length || v.some(function (x) { return x === '' || x == null; })) msg = 'أكمل الأرقام الثلاثة'; }
         else if (f.type === 'health') { if (!v || !v.list) msg = v && v.sick ? 'اختر حالة واحدة على الأقل' : 'اختر أحد الخيارين'; }
+        else if (f.all && f.options) { if (!Array.isArray(v) || f.options.some(function (o) { return v.indexOf(o) < 0; })) msg = 'يجب الموافقة على جميع البنود'; }
         else if (v == null || String(v).trim() === '' || (Array.isArray(v) && !v.length)) msg = 'هذا الحقل مطلوب';
       }
       if (!msg && v && f.type === 'tel' && !/^5\d{8}$/.test(dig(v))) msg = 'رقم الجوال ٩ أرقام ويبدأ بـ 5';
