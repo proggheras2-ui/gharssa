@@ -291,7 +291,7 @@
     m.innerHTML = '<div class="rg-mb"><div class="ic">' + IC.check + '</div><h3>' + (r.isNew ? 'تم استلام التسجيل' : 'تم تحديث البيانات') + '</h3><div class="rg-gentle">' + esc(r.doneMsg) + '</div>' +
       '<div class="rg-sum" style="text-align:right">' + (nameF && d[nameF.id] ? '<div><span>الطالب</span><b>' + esc(d[nameF.id]) + '</b></div>' : '') + '<div><span>رقم الهوية</span><b dir="ltr">' + esc(d[keyF.id]) + '</b></div></div>' +
       (r.payProgram ? '<a class="rg-pay" href="' + esc(r.payProgram) + '" target="_blank" rel="noopener"><span class="pi">' + IC.card + '</span><span><b>سداد رسوم البرنامج</b><small>متجر غراس · دفع آمن</small></span><span class="ar">←</span></a>' : '') +
-      (r.transport && r.payTransport ? '<a class="rg-pay t" href="' + esc(r.payTransport) + '" target="_blank" rel="noopener"><span class="pi">' + IC.bus + '</span><span><b>سداد رسوم النقل</b><small>لأنك اخترت الاشتراك في النقل</small></span><span class="ar">←</span></a>' : '') +
+      (r.payTransport ? '<a class="rg-pay t" href="' + esc(r.payTransport) + '" target="_blank" rel="noopener"><span class="pi">' + IC.bus + '</span><span><b>سداد رسوم النقل</b><small>' + (r.transport ? 'لأنك اخترت الاشتراك في النقل' : 'لمن يرغب في الاشتراك في النقل') + '</small></span><span class="ar">←</span></a>' : '') +
       '<button class="rg-btn w" type="button" style="flex:auto">إغلاق</button></div>';
     D.body.appendChild(m); m.querySelector('button').onclick = function () { m.remove(); d = {}; mode = 'new'; p4 = ''; steps.forEach(function (st) { st.fields.forEach(function (f) { if (f.def != null) d[f.id] = f.def; }); }); idStep(); };
   }
