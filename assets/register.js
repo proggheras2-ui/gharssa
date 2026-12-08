@@ -193,7 +193,9 @@
     var st = steps[si]; var fields = st.fields.filter(function (f) { return !f.key; });
     if (!fields.length) { si++; return si < steps.length ? step() : review(); }
     var hasTerms = fields.some(function (f) { return f.split || f.all; });
-    frame(st.title, st.desc, (mode === 'edit' && si === 0 ? '<div class="rg-ban ok">تعديل بيانات طالب مسجّل. غيّر ما تريد ثم احفظ في الخطوة الأخيرة.</div>' : '') + (si === 0 ? feesCard() : '') + (hasTerms ? policyLink() : '') + fields.map(field).join(''),
+    // في الخطوة الأولى: بطاقة الرسوم أولاً، ثم عنوان الخطوة (مثل «التسجيل في النقل») وأسئلتها
+    var fc = si === 0 ? feesCard() : '';
+    frame(fc ? '' : st.title, fc ? '' : st.desc, (mode === 'edit' && si === 0 ? '<div class="rg-ban ok">تعديل بيانات طالب مسجّل. غيّر ما تريد ثم احفظ في الخطوة الأخيرة.</div>' : '') + (fc ? fc + '<h3 class="rg-st">' + esc(st.title) + '</h3>' + (st.desc ? '<p class="rg-sd">' + esc(st.desc) + '</p>' : '') : '') + (hasTerms ? policyLink() : '') + fields.map(field).join(''),
       '<button class="rg-btn w" type="button" id="rgBack">→ رجوع</button><button class="rg-btn" type="button" id="rgNext">التالي</button>', si + 1);
     fields.forEach(bind);
     var pl = D.getElementById('rgPol'); if (pl) pl.onclick = policyModal;
