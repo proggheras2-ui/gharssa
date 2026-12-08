@@ -32,7 +32,7 @@
     '.rg-ck input{width:20px;height:20px;accent-color:#0AA4AD;flex:none}.rg-ck.on{border-color:#0AA4AD;background:#DDF4F5}',
     '.rg-cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rg-cnt label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:#5A6390}.rg-cnt input{text-align:center;font-size:22px;font-weight:700}',
     '.rg-hl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rg-hb{font:inherit;border:2px solid #D9E2EE;background:#fff;border-radius:18px;padding:14px;cursor:pointer;font-weight:700;font-size:16px;color:#283370;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}',
-    '.rg-hb svg{width:34px;height:34px}.rg-hb[data-h="0"] svg{color:#0AA4AD}.rg-hb[data-h="1"] svg{color:#DE4A52}.rg-hb.on{border-color:#0AA4AD;background:#DDF4F5;box-shadow:0 4px 0 #0AA4AD}.rg-hb.on.y{border-color:#DE4A52;background:#FBE3E4;box-shadow:0 4px 0 #DE4A52}',
+    '.rg-hb .hmd{font-size:14px;color:#07818A;font-weight:700;margin-bottom:-2px}.rg-hb svg{width:34px;height:34px}.rg-hb[data-h="0"] svg{color:#0AA4AD}.rg-hb[data-h="1"] svg{color:#DE4A52}.rg-hb.on{border-color:#0AA4AD;background:#DDF4F5;box-shadow:0 4px 0 #0AA4AD}.rg-hb.on.y{border-color:#DE4A52;background:#FBE3E4;box-shadow:0 4px 0 #DE4A52}',
     '.rg-det{margin-top:-2px}',
     '.rg-file{display:flex;align-items:center;gap:12px;border:2px dashed #B4C0D2;border-radius:16px;padding:14px;cursor:pointer;color:#283370;font-weight:700;background:#F6F8FB}.rg-file input{display:none}.rg-file svg{width:28px;height:28px;color:#0AA4AD;flex:none}',
     '.rg-tel{display:flex;direction:ltr;border:2px solid #D9E2EE;border-radius:16px;overflow:hidden;background:#F6F8FB}.rg-tel:focus-within{border-color:#0AA4AD;background:#fff;box-shadow:0 0 0 4px rgba(10,164,173,.12)}.rg-tel span{display:grid;place-items:center;padding:0 14px;background:#EEF3F8;color:#283370;font-weight:700;font-size:17px;border-right:2px solid #D9E2EE}.rg-tel input{border:0!important;box-shadow:none!important;border-radius:0;flex:1;min-width:0;text-align:left;letter-spacing:1px}',
@@ -231,7 +231,7 @@
       case 'health': {
         var hv = v && typeof v === 'object' ? v : { list: '', detail: '' }; var sick = hv.list && hv.list !== 'سليم';
         var sel = sick ? hv.list.split(/،\s*/) : []; var det = {}; String(hv.detail || '').split(/\s*؛\s*/).forEach(function (x) { var m = x.match(/^(.+?):\s*(.*)$/); if (m) det[m[1]] = m[2]; });
-        return wrap('<div class="rg-hl"><button type="button" class="rg-hb' + (hv.list === 'سليم' ? ' on' : '') + '" data-h="0">' + IC.ok + 'سليم ولا يعاني من أي حالة</button><button type="button" class="rg-hb y' + (sick ? ' on' : '') + '" data-h="1">' + IC.med + 'نعم، توجد حالة صحية أو ملاحظات</button></div>' +
+        return wrap('<div class="rg-hl"><button type="button" class="rg-hb' + (hv.list === 'سليم' ? ' on' : '') + '" data-h="0">' + IC.ok + '<small class="hmd">الحمد لله</small>سليم ولا يعاني من أي حالة</button><button type="button" class="rg-hb y' + (sick ? ' on' : '') + '" data-h="1">' + IC.med + 'نعم، توجد حالة صحية أو ملاحظات</button></div>' +
           '<div class="rg-checks rg-hc"' + (sick ? '' : ' hidden') + '>' + (f.options || []).map(function (o) { var name = o.replace(/\*$/, ''), on = sel.indexOf(name) >= 0; return '<div><label class="rg-ck' + (on ? ' on' : '') + '"><input type="checkbox" value="' + esc(name) + '"' + (on ? ' checked' : '') + '>' + esc(name) + '</label>' + (/\*$/.test(o) ? '<input class="rg-in rg-det" data-d="' + esc(name) + '" placeholder="' + (name === 'أخرى' ? 'اذكر الحالة' : 'يُذكر نوعها') + '"' + (on ? '' : ' hidden') + ' value="' + esc(det[name] || '') + '">' : '') + '</div>'; }).join('') + '</div>');
       }
       case 'file': return wrap('<label class="rg-file">' + IC.clip + '<b id="fn_' + f.id + '">' + (v && v.name ? esc(v.name) : 'اختر ملفاً (PDF أو صورة)') + '</b><input type="file" id="f_' + f.id + '" accept="application/pdf,image/*"></label>');
@@ -260,7 +260,7 @@
       if (oth) oth.oninput = function () { set(oth.value); };
     }
     if (f.type === 'checks') {
-      var ex = f.exclusive || [];
+      var ex = (f.exclusive && f.exclusive.length ? f.exclusive : (f.options || []).filter(function (o) { return /المرة الأولى|للمرة الأولى|أول مرة|لأول مرة|لم يشارك|مستجد/.test(o); }));
       var lock = function () { var exOn = [].slice.call(w.querySelectorAll('input:checked')).some(function (x) { return ex.indexOf(x.value) >= 0; }); w.querySelectorAll('input[type=checkbox]').forEach(function (x) { var dis = exOn && ex.indexOf(x.value) < 0; x.disabled = dis; x.parentNode.style.opacity = dis ? .45 : ''; }); };
       w.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.onchange = function () {
         if (c.checked && ex.indexOf(c.value) >= 0) w.querySelectorAll('input[type=checkbox]').forEach(function (x) { if (x !== c) { x.checked = false; x.parentNode.classList.remove('on'); } });

@@ -139,7 +139,7 @@ const LIVE='https://script.google.com/macros/s/AKfycbwtAZTJu0tl13PkE6D7NjqMbjtnZ
 const qp=new URLSearchParams(location.search);const API_URL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&qp.get('api')?qp.get('api'):LIVE;
 const $=s=>document.querySelector(s);const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ERR={manual:'الإرسال التلقائي غير مفعّل',notoken:'لم يُربط حساب تقنيات بعد',attaccess:'لا يمكن فتح جدول التحضير، أبلغ مدير البرنامج',attnohead:'لم أجد عمود «اسم الطالب» في جدول التحضير',attempty:'جدول التحضير فارغ',baddate:'التاريخ غير موجود في الجدول',badpin:'الرمز غير صحيح',locked:'محاولات كثيرة.. انتظر ١٥ دقيقة ثم حاول',auth:'انتهت الجلسة، أدخل الرمز من جديد',forbidden:'ليست لديك صلاحية',moved:'تغيّر ترتيب الطلاب.. حدّث الصفحة'};
+const ERR={onlytoday:'يمكنك التحضير لتاريخ اليوم فقط. التحضير والتعديل في الأيام الأخرى للمشرف الطلابي.',manual:'الإرسال التلقائي غير مفعّل',notoken:'لم يُربط حساب تقنيات بعد',attaccess:'لا يمكن فتح جدول التحضير، أبلغ مدير البرنامج',attnohead:'لم أجد عمود «اسم الطالب» في جدول التحضير',attempty:'جدول التحضير فارغ',baddate:'التاريخ غير موجود في الجدول',badpin:'الرمز غير صحيح',locked:'محاولات كثيرة.. انتظر ١٥ دقيقة ثم حاول',auth:'انتهت الجلسة، أدخل الرمز من جديد',forbidden:'ليست لديك صلاحية',moved:'تغيّر ترتيب الطلاب.. حدّث الصفحة'};
 let TOK='',ME=null,SHEETS=[];try{TOK=sessionStorage.getItem('ghars_ttok')||''}catch(e){}
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2800)}
 async function api(a,d={}){let r;try{r=await fetch(API_URL,{method:'POST',body:JSON.stringify({a,tok:TOK,...d})}).then(x=>x.json())}catch(e){throw Object.assign(new Error('net'),{msg:'تعذّر الاتصال، تحقّق من الإنترنت'})}
@@ -210,20 +210,21 @@ const Att=(()=>{
   if(D.lateSym)K.L[0]=D.lateSym;list()}
  const dt=()=>D.dates.find(x=>x.col===D.col);
  function dateBar(){const i=D.dates.findIndex(x=>x.col===D.col),x=dt();
+  if(!D.full)return `<div class="dbar"><div class="dmid"><b>${x?esc(dl(x)):'تاريخ اليوم'}${x?'<span class="today">اليوم</span>':''}</b><small style="display:block;color:var(--soft);font-size:13px">التحضير متاح لتاريخ اليوم فقط</small></div></div>`;
   return `<div class="dbar"><button class="arr" id="dprev" aria-label="اليوم السابق" ${i<=0?'disabled':''}>›</button><div class="dmid"><b>${x?esc(dl(x)):'اختر التاريخ'}${x&&x.col===D.today?'<span class="today">اليوم</span>':''}</b><select id="dsel" aria-label="اختر تاريخ التحضير">${D.col?'':'<option value="">— اختر التاريخ —</option>'}${D.dates.map(y=>`<option value="${y.col}" ${y.col===D.col?'selected':''}>${esc((y.day?y.day+' ':'')+y.label)}${y.col===D.today?' (اليوم)':''}</option>`).join('')}</select></div><button class="arr" id="dnext" aria-label="اليوم التالي" ${i<0||i>=D.dates.length-1?'disabled':''}>‹</button></div>`}
- function bindDate(){const i=D.dates.findIndex(x=>x.col===D.col);
+ function bindDate(){if(!D.full)return;const i=D.dates.findIndex(x=>x.col===D.col);
   H.querySelector('#dsel').onchange=e=>e.target.value&&load(+e.target.value);
   const p=H.querySelector('#dprev'),n=H.querySelector('#dnext');if(p)p.onclick=()=>load(D.dates[i-1].col);if(n)n.onclick=()=>load(D.dates[i<0?0:i+1].col)}
  function stats(){let p=0,a=0,done=0;D.classes.forEach(c=>{let k=0;c.students.forEach(s=>{if(s.s)k++;if(s.s==='P'||s.s==='R')p++;if(s.s==='A')a++});if(k===c.students.length&&k)done++});return{p,a,done}}
  function list(){
-  if(!D.col){H.innerHTML=dateBar()+`<div class="warn">${D.dates.length?'لا يوجد في الجدول عمود لتاريخ اليوم. اختر التاريخ من القائمة أعلاه.':'لم أجد تواريخ في جدول التحضير.'}</div>`;bindDate();return}
+  if(!D.col){H.innerHTML=dateBar()+`<div class="warn">${!D.full?'لا يوجد في جدول التحضير عمود لتاريخ اليوم. أبلغ المشرف الطلابي.':D.dates.length?'لا يوجد في الجدول عمود لتاريخ اليوم. اختر التاريخ من القائمة أعلاه.':'لم أجد تواريخ في جدول التحضير.'}</div>`;bindDate();return}
   const st=stats();
   H.innerHTML=dateBar()+`<div class="sumrow"><div><b>${AR(st.done)} / ${AR(D.classes.length)}</b><small>فصول محضّرة</small></div><div class="p"><b>${AR(st.p)}</b><small>حاضر</small></div><div class="a"><b>${AR(st.a)}</b><small>غائب</small></div></div>
   <div class="cls">${D.classes.map((c,i)=>{const n=c.students.length,k=c.students.filter(s=>s.s).length,a=c.students.filter(s=>s.s==='A').length;const cls=k===n&&n?'done':k?'part':'';
    return `<button class="cl ${cls}" data-i="${i}"><b>${esc(c.teacher||'فصل '+AR(i+1))}</b><small>${[c.room&&(/^\d+$/.test(c.room)?'قاعة '+c.room:c.room),c.level&&(/^\d/.test(c.level)?'المستوى '+c.level:c.level),c.stage].filter(Boolean).map(esc).join(' · ')}</small><small>${AR(n)} طالبًا</small><span class="st">${cls==='done'?'✓ تم التحضير':cls==='part'?'بقي '+AR(n-k):'لم يُحضَّر'}</span>${a?`<span class="ab">${AR(a)} غائب</span>`:''}</button>`}).join('')}</div>
-  <div class="acts"><p>${st.done===D.classes.length?'✓ اكتمل تحضير جميع الفصول':'بعد الانتهاء من تحضير جميع الفصول'}</p><div class="row2"><button class="btn g" id="drep">تحميل تقرير اليوم (صورة)</button>${D.full?`<button class="btn ${st.done===D.classes.length?'wa':'g'}" id="wa">إرسال رسائل الغياب (واتساب)</button>`:''}</div></div>`;
+  <div class="acts"><p>${st.done===D.classes.length?'✓ اكتمل تحضير جميع الفصول':'بعد الانتهاء من تحضير جميع الفصول'}</p><div class="row2">${D.full?'<button class="btn g" id="drep">تحميل تقرير اليوم (صورة)</button>':''}${D.full?`<button class="btn ${st.done===D.classes.length?'wa':'g'}" id="wa">إرسال رسائل الغياب (واتساب)</button>`:''}</div></div>`;
   bindDate();H.querySelectorAll('.cl').forEach(b=>b.onclick=()=>klass(+b.dataset.i));
-  H.querySelector('#drep').onclick=dailyReport;const w=H.querySelector('#wa');if(w)w.onclick=waList}
+  const dr=H.querySelector('#drep');if(dr)dr.onclick=dailyReport;const w=H.querySelector('#wa');if(w)w.onclick=waList}
  function libRep(){return window.GharsRep?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../assets/att-report.js?v=3';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
  async function dailyReport(e){const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent='جارٍ تجهيز التقرير...';
   try{await libRep();const x=dt();await GharsRep.dailyPng(D,{title:D.dailyTitle||'تقرير الحضور اليومي',dateText:dl(x),by:ME.name},'ghars-attendance-'+(x?x.label.replace(/[^0-9]+/g,'-'):'day'))}catch(err){toast('تعذّر تجهيز التقرير، حاول مرة أخرى',1)}b.disabled=false;b.textContent=t}
