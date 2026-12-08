@@ -373,3 +373,11 @@ a:focus-visible,button:focus-visible{outline:4px solid var(--yellow);outline-off
 .jr-g svg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 18px rgba(10,20,60,.35))}
 @media (max-width:700px){.jr-road{width:100%}.jr{grid-template-columns:minmax(0,1fr) 128px;gap:8px;padding:20px 18px}.jr-art{min-height:190px}.jr-g{width:138px;transform:translateX(10%)}.jr-road i{width:30px;height:28px}.jr-road i:nth-child(1),.jr-road i:nth-child(5){transform:translateX(-40px)}.jr-road i:nth-child(2),.jr-road i:nth-child(4){transform:translateX(-18px)}.jr-road i:nth-child(3){transform:translateX(4px)}.jr p{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.jr-road i.c{animation:none}}
+/* زر «سجّل ابنك الآن» في الصفحة الرئيسية */
+.rc{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:26px;background:var(--yellow);color:var(--navy);text-decoration:none;box-shadow:0 6px 0 #D9960A;transition:transform .15s,box-shadow .15s}
+.rc:hover{transform:translateY(-2px)}.rc:active{transform:translateY(4px);box-shadow:0 2px 0 #D9960A}
+.rc:focus-visible{outline:4px solid var(--navy);outline-offset:4px}
+.rc-ic{width:60px;height:60px;border-radius:18px;background:var(--navy);color:var(--white);display:grid;place-items:center;flex:none}.rc-ic svg{width:32px;height:32px}
+.rc-t{flex:1;min-width:0}.rc-t b{display:block;font-size:clamp(21px,3.2vw,28px)}.rc-t small{display:block;font-size:15px;opacity:.85;line-height:1.6}
+.rc-go{background:var(--navy);color:var(--white);border-radius:14px;padding:10px 18px;font-weight:700;white-space:nowrap}
+@media (max-width:560px){.rc{flex-wrap:wrap;padding:16px}.rc-go{width:100%;text-align:center}}

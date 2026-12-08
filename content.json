@@ -80,6 +80,11 @@
    "label": "انضم إلينا",
    "href": "join.html",
    "show": true
+  },
+  {
+   "label": "سجّل ابنك",
+   "href": "register.html",
+   "show": true
   }
  ],
  "home": [
@@ -132,6 +137,14 @@
      "icon": "hand"
     }
    ]
+  },
+  {
+   "id": "regcta",
+   "type": "regcta",
+   "title": "سجّل ابنك الآن",
+   "desc": "التسجيل في برنامج غرس للفصل الحالي.. خطوات قليلة لا تتجاوز دقيقتين",
+   "btn": "ابدأ التسجيل",
+   "show": true
   },
   {
    "id": "journey",

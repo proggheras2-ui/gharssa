@@ -29,6 +29,7 @@ button{cursor:pointer}
 .panel h2{margin:0 0 6px;font-size:26px}.panel>p.help{margin:0 0 16px;color:var(--soft)}
 h3.sub{margin:22px 0 10px;font-size:20px;display:flex;align-items:center;gap:8px}
 h3.sub::before{content:"";width:8px;height:22px;border-radius:4px;background:var(--grad)}
+.rgw .f>input,.rgw .f>select,.rgw .f>textarea{display:block;width:100%;margin-top:4px;box-sizing:border-box}.rgw .row input{min-height:40px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
 label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
@@ -156,12 +157,12 @@ const DOODLES=[['i_book_c','كتاب'],['i_star_c','نجمة'],['i_pencil_c','ق
 const TILE_C=[['t-navy','كحلي'],['t-navy2','تدرّج سماوي→كحلي'],['t-grad','تدرّج الهوية'],['t-sky','سماوي'],['t-red','أحمر'],['t-yel','أصفر']];
 const LV_C=[['yel','أصفر'],['sky','سماوي'],['red','أحمر'],['navy','كحلي']];
 const ST_C=[['n','كحلي'],['s','سماوي'],['y','أصفر'],['r','أحمر']];
-const SEC_T={tiles:'بطاقات الأقسام',journey:'رحلة غرس',stats:'شريط الأرقام',comps:'مكوّنات البرنامج',levels:'رحلة المستويات',cards:'بطاقات الأنشطة',videos:'مرئيات',stores:'المتاجر',text:'نص حر'};
+const SEC_T={tiles:'بطاقات الأقسام',journey:'رحلة غرس',regcta:'زر التسجيل',stats:'شريط الأرقام',comps:'مكوّنات البرنامج',levels:'رحلة المستويات',cards:'بطاقات الأنشطة',videos:'مرئيات',stores:'المتاجر',text:'نص حر'};
 const PAGE_T={gallery:'معرض صور',video:'فيديو يوتيوب',join:'بطاقات انضمام',text:'نص'};
 const $=s=>document.querySelector(s);const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const PERM_L={letters:'إدخال إتقان الحروف لطلابه',attendance:'التحضير لكل الفصول (مشرف طلابي فقط)',kidsview:'عرض نتائج إتقان الحروف فقط',students:'إدارة أسماء الطلاب وأرقام أولياء الأمور',content:'تعديل محتوى الموقع وصفحاته',media:'رفع الصور في معارض الصور',games:'ترتيب الألعاب وإخفاؤها'};
+const PERM_L={register:'إدارة استمارة التسجيل',letters:'إدخال إتقان الحروف لطلابه',attendance:'التحضير لكل الفصول (مشرف طلابي فقط)',kidsview:'عرض نتائج إتقان الحروف فقط',students:'إدارة أسماء الطلاب وأرقام أولياء الأمور',content:'تعديل محتوى الموقع وصفحاته',media:'رفع الصور في معارض الصور',games:'ترتيب الألعاب وإخفاؤها'};
 const ERR={manual:'اختر طريقة إرسال تلقائية واحفظ أولًا',notoken:'ألصق مفتاح تقنيات واحفظ أولًا',sendfail:'تعذّر الإرسال',badphone:'رقم الجوال غير صحيح',badsym:'رمز التأخر غير مناسب (لا تستخدم √ أو x أو @ أو ت)',locked:'محاولات كثيرة',attaccess:'لا يمكن فتح جدول التحضير: شارك الجدول «محرر» مع حساب Google الذي عليه Apps Script',attnohead:'لم أجد عمود «اسم الطالب» في الورقة المختارة',attempty:'الورقة المختارة فارغة',badid:'رابط الجدول غير صحيح',auth:'انتهت الجلسة، سجّل الدخول من جديد',forbidden:'ليست لديك صلاحية لهذا الإجراء',bad:'الإيميل أو الرقم السري غير صحيح',locked:'محاولات كثيرة.. انتظر ١٥ دقيقة',weak:'الرقم السري قصير (٨ أحرف على الأقل)',email:'الإيميل غير صحيح',dup:'هذا الإيميل مسجّل مسبقًا',self:'لا يمكنك حذف حسابك أو إلغاء صلاحية المدير عن نفسك',token:'مفتاح GitHub غير صحيح',tokenperm:'المفتاح لا يملك صلاحية الكتابة على الموقع',notoken:'لم يُضبط مفتاح GitHub بعد',exists:'تم إعداد المدير مسبقًا',conflict:'عدّل شخص آخر المحتوى الآن.. حدّث الصفحة',moved:'تغيّر ترتيب الطلاب في الجدول.. حدّث الصفحة',empty:'لم أجد طلابًا في الملف',badpin:'الرمز غير صحيح',pinweak:'رمز المعلم يجب أن يكون ٦ أرقام بالضبط',needpin:'اضغط «توليد رمز عشوائي» لإعطاء المعلم رمز دخول',pindup:'هذا الرمز مستخدم لمعلم آخر، اختر رمزًا مختلفًا',size:'الصورة كبيرة جدًا'};
 let TOK='',ME=null,SHEETS=[];try{TOK=sessionStorage.getItem('ghars_tok')||localStorage.getItem('ghars_tok')||''}catch(e){}
 let C=null,SHA=null,ORIG='',tab=null;
@@ -224,7 +225,7 @@ async function maybeSendReport(d,s,r){if(!r||!r.notify||typeof drawGharsReport!=
  const cv=await drawGharsReport({name:s.name,teacher:d.sheet,letters:d.letters,marks:s.marks,gheras:gh,ghars:gs,font:'Ruqiaround'});
  const x=await api('report.send',{sheet:d.sheet,row:s.row,name:s.name,png:cv.toDataURL('image/png').split(',')[1]});if(x.sent)toast('📧 اكتمل التقييم وأُرسل التقرير لوليّ الأمر')}catch(e){}}
 /* ---------- tabs ---------- */
-const TABS=[['letters','إتقان الحروف',()=>can('letters')||can('kidsview')],['students','الطلاب',()=>can('students')],['design','تخصيص الواجهة',()=>can('content')],['general','عام',()=>can('content')],['home','الصفحة الرئيسية',()=>can('content')],['nav','القائمة العلوية',()=>can('content')],['levels','المستويات',()=>can('content')],['pages','الصفحات',()=>can('content')],['photos','الصور',()=>can('media')&&!can('content')],['games','الألعاب',()=>can('games')],['contact','التواصل',()=>can('content')],['accounts','حسابات الألعاب',()=>can('students')],['att','التحضير',()=>ME.role==='admin'],['reps','التقارير',()=>ME.role==='admin'],['storage','المساحة',()=>ME.role==='admin'],['users','المستخدمون والصلاحيات',()=>ME.role==='admin'],['settings','الإعدادات',()=>ME.role==='admin'],['account','حسابي',()=>true]];
+const TABS=[['letters','إتقان الحروف',()=>can('letters')||can('kidsview')],['students','الطلاب',()=>can('students')],['design','تخصيص الواجهة',()=>can('content')],['general','عام',()=>can('content')],['home','الصفحة الرئيسية',()=>can('content')],['nav','القائمة العلوية',()=>can('content')],['levels','المستويات',()=>can('content')],['pages','الصفحات',()=>can('content')],['photos','الصور',()=>can('media')&&!can('content')],['games','الألعاب',()=>can('games')],['contact','التواصل',()=>can('content')],['accounts','حسابات الألعاب',()=>can('students')],['reg','استمارة التسجيل',()=>can('register')],['att','التحضير',()=>ME.role==='admin'],['reps','التقارير',()=>ME.role==='admin'],['storage','المساحة',()=>ME.role==='admin'],['users','المستخدمون والصلاحيات',()=>ME.role==='admin'],['settings','الإعدادات',()=>ME.role==='admin'],['account','حسابي',()=>true]];
 const CONTENT_TABS=['design','general','home','nav','levels','pages','photos','games','contact'];
 async function main(){const tabs=TABS.filter(t=>t[2]());if(!tab||!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
  $('#app').innerHTML=`<div class="top"><h1>لوحة التحكم <small style="font-size:16px;opacity:.85">— ${esc(ME.name)} (${ME.role==='admin'?'مدير':'معلم'})</small></h1><a href="../index.html" target="_blank" rel="noopener">عرض الموقع ↗</a><button id="logout">خروج</button></div><div class="layout"><nav class="tabs" role="tablist"></nav><section class="panel" id="panel"><p class="help">جارٍ التحميل...</p></section></div>`;
@@ -537,6 +538,62 @@ const VIEWS={
    if(isNew){const cn=el('button','btn g','إلغاء');cn.onclick=()=>c.remove();r.appendChild(cn)}
    b.appendChild(r);c.appendChild(b);return c};draw()},
 
+ async reg(P){P.innerHTML='<h2>استمارة التسجيل</h2><p class="help">جارٍ التحميل...</p>';let r;try{r=await api('reg.admin')}catch(e){P.innerHTML=`<h2>استمارة التسجيل</h2><p class="help">${e.message==='unknown'||e.message==='forbidden'?'أضف ملف Reg.gs وحدّث Api.gs في Apps Script ثم انشر «إصدار جديد».':esc(e.msg||e.message)}</p>`;return}
+  const c=r.cfg,heads=r.heads||[];const T={text:'نص قصير',textarea:'نص طويل',tel:'رقم جوال',id:'رقم هوية',number:'رقم',date:'تاريخ',select:'قائمة منسدلة',pills:'أزرار اختيار سريع',radio:'اختيار واحد',checks:'اختيار متعدد',counts:'أرقام متجاورة',health:'السجل الصحي',file:'رفع ملف',note:'نص توضيحي'};
+  const HAS_OPT=['select','pills','radio','checks','health'];
+  const draw=()=>{P.innerHTML=`<div class="rgw"><h2>استمارة التسجيل</h2>
+  <p class="help">من هنا تتحكم في استمارة <a href="../register.html" target="_blank" rel="noopener">«سجّل ابنك الآن»</a> كاملة. التعديلات تظهر لأولياء الأمور فور الضغط على «حفظ». عدد التسجيلات في الورقة الحالية: <b>${r.count}</b></p>
+  ${r.error?`<p class="help" style="color:var(--red);font-weight:700">${esc(r.error)}</p>`:''}
+  <h3 class="sub">حالة التسجيل</h3>
+  <label class="chk"><input type="checkbox" data-c="open" ${c.open?'checked':''}> التسجيل مفتوح</label>
+  <div class="f">رسالة الإغلاق<input data-c="closedMsg" value="${esc(c.closedMsg||'')}"></div>
+  <div class="grid2"><div class="f">ورقة التسجيل في الشيت (الفصل الحالي)<select data-c="sheet">${[...new Set([c.sheet,...(r.sheets||[])])].map(x=>`<option ${x===c.sheet?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+  <div class="f">سؤال الرغبة في النقل<select data-c="transportField"><option value="">— بلا —</option>${allF().filter(f=>f.options&&f.type!=='health').map(f=>`<option value="${f.id}" ${f.id===c.transportField?'selected':''}>${esc(f.label)}</option>`).join('')}</select></div></div>
+  <label class="chk"><input type="checkbox" data-c="allowEdit" ${c.allowEdit?'checked':''}> السماح لولي الأمر بتعديل بيانات ابنه بعد الإرسال (برقم الهوية + آخر ٤ أرقام من الجوال)</label>
+  <h3 class="sub">النصوص وروابط السداد</h3>
+  <div class="grid2"><div class="f">عنوان الاستمارة<input data-c="title" value="${esc(c.title||'')}"></div><div class="f">نص الترحيب<input data-c="intro" value="${esc(c.intro||'')}"></div></div>
+  <div class="f">اشتراطات البرنامج (تظهر قبل الإرسال، اتركها فارغة لإخفائها)<textarea data-c="terms" rows="4">${esc(c.terms||'')}</textarea></div>
+  <div class="f">نص الإقرار قبل الإرسال<textarea data-c="consent" rows="2">${esc(c.consent||'')}</textarea></div>
+  <div class="f">رسالة التأكيد بعد الإرسال<textarea data-c="doneMsg" rows="2">${esc(c.doneMsg||'')}</textarea></div>
+  <div class="grid2"><div class="f">رابط سداد رسوم البرنامج<input type="url" dir="ltr" data-c="payProgram" value="${esc(c.payProgram||'')}" placeholder="https://"></div><div class="f">رابط سداد رسوم النقل<input type="url" dir="ltr" data-c="payTransport" value="${esc(c.payTransport||'')}" placeholder="https://"></div></div>
+  <h3 class="sub">الخطوات والأسئلة</h3>
+  <p class="help">كل خطوة صفحة في الاستمارة. «العمود» هو عنوان العمود في الشيت، وإن لم يوجد يُضاف في آخر الجدول تلقائياً.</p>
+  <datalist id="rgHeads">${heads.map(h=>`<option value="${esc(h)}">`).join('')}</datalist>
+  <div id="rgSteps">${c.steps.map((st,i)=>`<div class="card" style="border:2px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;${st.hidden?'opacity:.55':''}">
+   <div class="row"><b style="font-size:18px">${i+1}.</b><input data-s="${i}" data-k="title" value="${esc(st.title)}" style="flex:1;min-width:160px;font-weight:700"><button class="btn sm g" data-mv="${i},-1" title="أعلى">▲</button><button class="btn sm g" data-mv="${i},1" title="أسفل">▼</button><label class="chk"><input type="checkbox" data-s="${i}" data-k="hidden" ${st.hidden?'checked':''}> مخفية</label><button class="btn sm r" data-ds="${i}">حذف الخطوة</button></div>
+   <div class="f">وصف الخطوة<input data-s="${i}" data-k="desc" value="${esc(st.desc||'')}"></div>
+   ${st.fields.map((f,j)=>`<div style="border-top:1px dashed var(--line);padding:10px 0;${f.hidden?'opacity:.55':''}">
+    <div class="row"><input data-s="${i}" data-f="${j}" data-k="label" value="${esc(f.label)}" style="flex:1;min-width:180px"><select data-s="${i}" data-f="${j}" data-k="type">${Object.entries(T).map(([k,n])=>`<option value="${k}" ${k===f.type?'selected':''}>${n}</option>`).join('')}</select>
+     <label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="required" ${f.required?'checked':''}> إجباري</label><label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="hidden" ${f.hidden?'checked':''}> مخفي</label>
+     <button class="btn sm g" data-fm="${i},${j},-1">▲</button><button class="btn sm g" data-fm="${i},${j},1">▼</button><button class="btn sm r" data-df="${i},${j}" ${f.key?'disabled title="حقل رقم الهوية أساسي"':''}>حذف</button></div>
+    <div class="grid2" style="margin-top:6px">${f.type==='note'?'':f.type==='counts'||f.type==='health'?`<div class="f">الأعمدة (عمود في كل سطر)<textarea data-s="${i}" data-f="${j}" data-k="cols" rows="2">${esc((f.cols||[]).join('\n'))}</textarea></div>`:`<div class="f">العمود في الشيت<input list="rgHeads" data-s="${i}" data-f="${j}" data-k="col" value="${esc(f.col||'')}"></div>`}<div class="f">نص المساعدة<input data-s="${i}" data-f="${j}" data-k="help" value="${esc(f.help||'')}"></div></div>
+    ${HAS_OPT.includes(f.type)?`<div class="f">الخيارات (خيار في كل سطر${f.type==='health'?'، وضع * بعد الحالة التي تحتاج توضيحاً':''})<textarea data-s="${i}" data-f="${j}" data-k="options" rows="3">${esc((f.options||[]).join('\n'))}</textarea></div>${f.type!=='health'?`<label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="other" ${f.other?'checked':''}> إضافة خيار «غير ذلك» مع حقل نصي</label>`:''}`:''}
+    ${f.type==='counts'?`<div class="f">عناوين الأرقام (عنوان في كل سطر)<textarea data-s="${i}" data-f="${j}" data-k="parts" rows="3">${esc((f.parts||[]).join('\n'))}</textarea></div>`:''}
+    ${f.key?'<p class="help">🔑 حقل البحث برقم الهوية ومنع التكرار</p>':''}${f.verify?'<p class="help">📱 يُستخدم آخر ٤ أرقام منه للتحقق قبل تعديل البيانات</p>':f.type==='tel'?`<button class="btn sm g" data-vf="${i},${j}">اجعله جوال التحقق</button>`:''}
+   </div>`).join('')}
+   <button class="btn sm" data-af="${i}">+ إضافة سؤال</button></div>`).join('')}</div>
+  <div class="row" style="margin:10px 0 18px"><button class="btn g" id="rgAS">+ إضافة خطوة</button></div>
+  <div class="row" style="position:sticky;bottom:0;background:#fff;padding:12px 0;border-top:2px solid var(--line)"><button class="btn y" id="rgSave">حفظ الاستمارة</button><button class="btn g" id="rgImp">استيراد أسئلة نموذج Google</button><a class="btn g" href="../register.html" target="_blank" rel="noopener" style="text-decoration:none">معاينة</a><button class="btn r" id="rgDef">استعادة الافتراضي</button></div></div>`;
+   bind()};
+  function allF(){return c.steps.flatMap(s=>s.fields)}
+  const lines=v=>String(v).split('\n').map(x=>x.trim()).filter(Boolean);
+  function bind(){
+   P.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{c[i.dataset.c]=i.type==='checkbox'?i.checked:i.value.trim()});
+   P.querySelectorAll('[data-s][data-k]').forEach(i=>i.onchange=()=>{const st=c.steps[+i.dataset.s],o=i.dataset.f!=null?st.fields[+i.dataset.f]:st,k=i.dataset.k;
+    const v=i.type==='checkbox'?i.checked:['options','cols','parts'].includes(k)?lines(i.value):i.value;o[k]=v;
+    if(k==='type'){if(['select','pills','radio','checks'].includes(v)&&!o.options)o.options=['خيار ١','خيار ٢'];if(v==='counts'&&!o.parts){o.parts=['','',''];o.cols=['','','']}draw()}
+    if(k==='hidden')draw()});
+   P.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.mv.split(',').map(Number),j=i+d;if(j<0||j>=c.steps.length)return;[c.steps[i],c.steps[j]]=[c.steps[j],c.steps[i]];draw()});
+   P.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{const[i,j,d]=b.dataset.fm.split(',').map(Number),F=c.steps[i].fields,k=j+d;if(k<0||k>=F.length)return;[F[j],F[k]]=[F[k],F[j]];draw()});
+   P.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const st=c.steps[+b.dataset.ds];if(st.fields.some(f=>f.key))return toast('هذه الخطوة فيها حقل رقم الهوية، انقله أولاً',1);if(!confirm('حذف الخطوة «'+st.title+'» بكل أسئلتها؟'))return;c.steps.splice(+b.dataset.ds,1);draw()});
+   P.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.df.split(',').map(Number);if(!confirm('حذف هذا السؤال؟'))return;c.steps[i].fields.splice(j,1);draw()});
+   P.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{c.steps[+b.dataset.af].fields.push({id:'n'+Date.now().toString(36),label:'سؤال جديد',type:'text',required:true,col:''});draw()});
+   P.querySelectorAll('[data-vf]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.vf.split(',').map(Number);allF().forEach(f=>delete f.verify);c.steps[i].fields[j].verify=true;draw()});
+   $('#rgAS').onclick=()=>{c.steps.push({id:'s'+Date.now().toString(36),title:'خطوة جديدة',desc:'',fields:[]});draw()};
+   $('#rgSave').onclick=async()=>{const miss=allF().filter(f=>f.type!=='note'&&!['counts','health'].includes(f.type)&&!String(f.col||'').trim());miss.forEach(f=>f.col=f.label);try{await api('reg.save',{cfg:c});toast('تم حفظ الاستمارة ✓')}catch(e){toast(e.msg||e.message,1)}};
+   $('#rgImp').onclick=async()=>{if(!confirm('سيتم جلب أسئلة نموذج Google التي لم تُضف بعد ووضعها في خطوات حسب أقسام النموذج. متابعة؟'))return;try{const x=await api('reg.import');Object.assign(c,x.cfg);toast(x.added?'أُضيف '+x.added+' سؤالاً ✓ راجعها ثم احفظ':'لا توجد أسئلة جديدة');draw()}catch(e){toast(e.msg||e.message,1)}};
+   $('#rgDef').onclick=async()=>{if(!confirm('استعادة الاستمارة الافتراضية؟ ستُحذف كل تعديلاتك على الأسئلة.'))return;try{const x=await api('reg.reset');Object.keys(c).forEach(k=>delete c[k]);Object.assign(c,x.cfg);toast('تمت الاستعادة');draw()}catch(e){toast(e.msg||e.message,1)}}}
+  draw()},
  async att(P){P.innerHTML='<h2>التحضير</h2><p class="help">جارٍ التحميل...</p>';let c;try{c=await api('att.cfg')}catch(e){P.innerHTML=`<h2>التحضير</h2><p class="help">${e.message==='unknown'?'أضف ملف Att.gs وحدّث Api.gs في Apps Script ثم انشر «إصدار جديد».':esc(e.msg||e.message)}</p>`;return}
   P.innerHTML=`<h2>التحضير</h2>
   <p class="help">يحضّر المشرف الطلابي من <a href="../teacher/" target="_blank" rel="noopener">بوابة المعلمين</a> برمز الدخول، ويُكتب التحضير مباشرة في جدول التحضير تحت تاريخ اليوم. لإضافة مشرف: تبويب «المستخدمون والصلاحيات» ← أضف مستخدمًا برمز دخول وفعّل له «التحضير اليومي».</p>

@@ -1,0 +1,243 @@
+/* استمارة التسجيل في برنامج غرس: خطوات ذكية تُبنى من إعدادات لوحة التحكم، وتحقق برقم الهوية، وتحديث بلا تكرار */
+(function () {
+  var D = document, box = D.getElementById('regPage'); if (!box) return;
+  var API = window.GHARS_API || '';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var AR = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+  var dig = function (v) { return String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\D/g, ''); };
+  var api = function (a, data) { return fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ a: a }, data || {})) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: 'تعذّر الاتصال، تحقّق من الإنترنت ثم حاول مرة أخرى' }; }); };
+
+  var css = D.createElement('style');
+  css.textContent = [
+    '#regPage{max-width:760px;margin:0 auto}',
+    '.rg{background:#fff;border:2px solid #D9E2EE;border-radius:28px;box-shadow:0 22px 40px -30px rgba(40,51,112,.55);overflow:hidden}',
+    '.rg-top{background:linear-gradient(135deg,#0AA4AD,#283370);color:#fff;padding:22px 24px 18px}',
+    '.rg-top h2{margin:0;font-size:clamp(24px,4.6vw,32px)}.rg-top p{margin:6px 0 0;opacity:.92;line-height:1.8}',
+    '.rg-steps{display:flex;gap:6px;margin-top:14px}.rg-steps i{flex:1;height:8px;border-radius:6px;background:rgba(255,255,255,.25)}.rg-steps i.on{background:#FDB515}.rg-steps i.done{background:#fff}',
+    '.rg-sl{margin-top:8px;font-size:15px;opacity:.9;font-weight:700}',
+    '.rg-body{padding:22px 24px;display:flex;flex-direction:column;gap:18px}',
+    '.rg-st{margin:0;font-size:22px;color:#283370}.rg-sd{margin:-10px 0 0;color:#5A6390;line-height:1.8}',
+    '.rg-f{display:flex;flex-direction:column;gap:8px}.rg-f>label,.rg-lb{font-weight:700;color:#283370;font-size:17px}',
+    '.rg-f .req{color:#DE4A52}.rg-f .opt{color:#8592A8;font-weight:500;font-size:14px}',
+    '.rg-h{font-size:14px;color:#5A6390;margin-top:-4px;line-height:1.7}',
+    '.rg-in{font:inherit;font-size:17px;color:#283370;border:2px solid #D9E2EE;border-radius:16px;padding:12px 14px;background:#F6F8FB;width:100%;box-sizing:border-box;min-height:52px}',
+    '.rg-in:focus{outline:none;border-color:#0AA4AD;background:#fff;box-shadow:0 0 0 4px rgba(10,164,173,.12)}',
+    'textarea.rg-in{min-height:96px;resize:vertical}select.rg-in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#283370 50%),linear-gradient(135deg,#283370 50%,transparent 50%);background-position:18px 23px,24px 23px;background-size:6px 6px;background-repeat:no-repeat;padding-left:40px}',
+    '.rg-big{font-size:clamp(26px,7vw,34px);letter-spacing:4px;text-align:center;direction:ltr;font-weight:700}',
+    '.rg-pills{display:flex;flex-wrap:wrap;gap:8px}.rg-pill{font:inherit;border:2px solid #D9E2EE;background:#fff;color:#283370;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:46px;transition:all .15s}',
+    '.rg-pill:hover{border-color:#0AA4AD}.rg-pill.on{background:#0AA4AD;border-color:#0AA4AD;color:#fff;box-shadow:0 4px 0 #07818A}',
+    '.rg-radios{display:grid;gap:8px}.rg-radios .rg-pill{border-radius:14px;text-align:right}',
+    '.rg-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}',
+    '.rg-ck{display:flex;align-items:center;gap:10px;border:2px solid #D9E2EE;border-radius:14px;padding:10px 12px;cursor:pointer;font-weight:700;color:#283370;background:#fff;min-height:48px}',
+    '.rg-ck input{width:20px;height:20px;accent-color:#0AA4AD;flex:none}.rg-ck.on{border-color:#0AA4AD;background:#DDF4F5}',
+    '.rg-cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rg-cnt label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:#5A6390}.rg-cnt input{text-align:center;font-size:22px;font-weight:700}',
+    '.rg-hl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rg-hb{font:inherit;border:2px solid #D9E2EE;background:#fff;border-radius:18px;padding:14px;cursor:pointer;font-weight:700;font-size:16px;color:#283370;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}',
+    '.rg-hb span{font-size:30px}.rg-hb.on{border-color:#0AA4AD;background:#DDF4F5;box-shadow:0 4px 0 #0AA4AD}.rg-hb.on.y{border-color:#DE4A52;background:#FBE3E4;box-shadow:0 4px 0 #DE4A52}',
+    '.rg-det{margin-top:-2px}',
+    '.rg-file{display:flex;align-items:center;gap:12px;border:2px dashed #B4C0D2;border-radius:16px;padding:14px;cursor:pointer;color:#283370;font-weight:700;background:#F6F8FB}.rg-file input{display:none}.rg-file span{font-size:28px}',
+    '.rg-note{background:#EEF3F8;border-radius:16px;padding:12px 14px;color:#283370}.rg-note b{display:block;margin-bottom:2px}',
+    '.rg-err{color:#B5343C;font-size:14px;font-weight:700;min-height:0}.rg-f.bad .rg-in,.rg-f.bad .rg-pill,.rg-f.bad .rg-ck,.rg-f.bad .rg-hb{border-color:#DE4A52}',
+    '.rg-ft{display:flex;gap:10px;padding:16px 24px 22px;border-top:2px solid #EEF3F8}',
+    '.rg-btn{font:inherit;border:0;border-radius:16px;min-height:54px;padding:10px 22px;font-size:18px;font-weight:700;cursor:pointer;background:#0AA4AD;color:#fff;box-shadow:0 4px 0 #07818A;flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}',
+    '.rg-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #07818A}.rg-btn:disabled{background:#D9E2EE;color:#8592A8;box-shadow:0 4px 0 #B4C0D2;cursor:default}',
+    '.rg-btn.w{background:#fff;color:#283370;border:2px solid #D9E2EE;box-shadow:0 4px 0 #D9E2EE;flex:0 0 auto}.rg-btn.y{background:#FDB515;color:#283370;box-shadow:0 4px 0 #D9960A}.rg-btn.n{background:#283370;box-shadow:0 4px 0 #1B2350}',
+    '.rg-ban{border-radius:18px;padding:14px 16px;font-weight:700;line-height:1.8}.rg-ban.ok{background:#DDF4F5;color:#07818A}.rg-ban.info{background:#FFF3D6;color:#7A5600}.rg-ban.bad{background:#FBE3E4;color:#B5343C}',
+    '.rg-consent{display:flex;gap:12px;align-items:flex-start;background:#FFF3D6;border:2px solid #F7D88A;border-radius:18px;padding:14px;cursor:pointer;line-height:1.9;color:#283370;font-weight:700}.rg-consent input{width:24px;height:24px;margin-top:4px;accent-color:#283370;flex:none}',
+    '.rg-terms{background:#F6F8FB;border-radius:16px;padding:14px;line-height:1.9;white-space:pre-line;color:#283370;max-height:260px;overflow:auto}',
+    '.rg-sum{display:grid;gap:6px;background:#F6F8FB;border-radius:16px;padding:14px}.rg-sum div{display:flex;justify-content:space-between;gap:10px}.rg-sum b{color:#283370}.rg-sum span{color:#5A6390}',
+    '.rg-modal{position:fixed;inset:0;z-index:200;background:rgba(27,35,80,.6);display:grid;place-items:center;padding:16px}',
+    '.rg-mb{background:#fff;border-radius:28px;max-width:460px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:rgp .25s ease-out}',
+    '.rg-mb .ic{width:84px;height:84px;border-radius:50%;background:#DDF4F5;color:#0AA4AD;display:grid;place-items:center;font-size:44px;margin:0 auto}.rg-mb h3{margin:0;font-size:24px;color:#283370}.rg-mb p{margin:0;color:#5A6390;line-height:1.8}',
+    '@keyframes rgp{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}',
+    '.rg-load{padding:40px;text-align:center;color:#5A6390;font-weight:700}',
+    '@media (max-width:560px){.rg-body,.rg-top{padding-inline:16px}.rg-ft{padding-inline:16px}.rg-cnt{gap:6px}.rg-cnt label{font-size:12px}}'
+  ].join('');
+  D.head.appendChild(css);
+
+  var cfg = null, steps = [], d = {}, mode = 'new', p4 = '', si = 0, keyF = null, verF = null;
+  box.innerHTML = '<div class="rg"><div class="rg-load">جارٍ تحميل الاستمارة…</div></div>';
+  api('reg.cfg').then(function (r) {
+    if (!r.ok) { box.innerHTML = '<div class="rg"><div class="rg-body"><div class="rg-ban bad">' + esc(r.error || 'تعذّر تحميل الاستمارة') + '</div></div></div>'; return; }
+    cfg = r.cfg; steps = cfg.steps;
+    steps.forEach(function (st) { st.fields.forEach(function (f) { if (f.key) keyF = f; if (f.verify) verF = f; if (f.def != null && d[f.id] == null) d[f.id] = f.def; }); });
+    if (!cfg.open) { box.innerHTML = '<div class="rg"><div class="rg-top"><h2>' + esc(cfg.title) + '</h2></div><div class="rg-body"><div class="rg-ban info">' + esc(cfg.closedMsg) + '</div></div></div>'; return; }
+    idStep();
+  });
+
+  function frame(title, desc, body, foot, pos) {
+    var n = steps.length + 2;
+    box.innerHTML = '<div class="rg"><div class="rg-top"><h2>' + esc(cfg.title) + '</h2>' + (pos === 0 ? '<p>' + esc(cfg.intro) + '</p>' : '') +
+      '<div class="rg-steps" aria-hidden="true">' + Array.apply(null, Array(n)).map(function (_, i) { return '<i class="' + (i < pos ? 'done' : i === pos ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<div class="rg-sl">الخطوة ' + AR(pos + 1) + ' من ' + AR(n) + '</div></div>' +
+      '<div class="rg-body"><h3 class="rg-st">' + esc(title) + '</h3>' + (desc ? '<p class="rg-sd">' + esc(desc) + '</p>' : '') + body + '</div><div class="rg-ft">' + foot + '</div></div>';
+    var top = box.getBoundingClientRect().top + scrollY - 90; if (scrollY > top) scrollTo({ top: top, behavior: 'smooth' });
+  }
+
+  /* ---------- الخطوة الأولى: رقم الهوية ---------- */
+  function idStep() {
+    frame(keyF ? keyF.label : 'رقم الهوية', 'نتحقق أولاً: إن كان ابنك مسجّلاً مسبقاً نعرض بياناته لتحديثها بدل تسجيله مرتين.',
+      '<div class="rg-f"><input class="rg-in rg-big" id="rgId" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="١٠ أرقام" aria-label="رقم الهوية" value="' + esc(d[keyF.id] || '') + '"><div class="rg-err" id="rgIdE" role="alert"></div></div><div id="rgIdX"></div>',
+      '<button class="rg-btn" type="button" id="rgIdGo">تحقّق ومتابعة</button>', 0);
+    var inp = D.getElementById('rgId'), go = D.getElementById('rgIdGo'), err = D.getElementById('rgIdE'), x = D.getElementById('rgIdX');
+    var check = function () {
+      var id = dig(inp.value); if (id.length !== 10) { err.textContent = 'رقم الهوية يجب أن يكون ١٠ أرقام'; inp.focus(); return; }
+      err.textContent = ''; go.disabled = true; go.textContent = 'جارٍ التحقق…';
+      api('reg.lookup', { id: id }).then(function (r) {
+        go.disabled = false; go.textContent = 'تحقّق ومتابعة';
+        if (!r.ok) { err.textContent = r.error; return; }
+        d[keyF.id] = id;
+        if (!r.exists) { mode = 'new'; si = 0; step(); return; }
+        if (r.locked) { x.innerHTML = '<div class="rg-ban info">هذا الطالب مسجّل مسبقاً في برنامج غرس. لتعديل بياناته تواصل مع إدارة البرنامج.</div>'; return; }
+        verify(id);
+      });
+    };
+    inp.oninput = function () { inp.value = dig(inp.value).slice(0, 10); err.textContent = ''; x.innerHTML = ''; if (inp.value.length === 10) check(); };
+    inp.onkeydown = function (e) { if (e.key === 'Enter') check(); };
+    go.onclick = check; setTimeout(function () { inp.focus(); }, 200);
+  }
+  function verify(id) {
+    var x = D.getElementById('rgIdX');
+    x.innerHTML = '<div class="rg-ban ok">هذا الطالب مسجّل مسبقاً في برنامج غرس، يمكنك استعراض بياناته وتحديثها من هنا.</div>' +
+      '<div class="rg-f"><label for="rgP4">للتأكد أنك ولي الأمر: اكتب آخر ٤ أرقام من ' + esc(verF ? verF.label : 'جوال ولي الأمر') + '</label><input class="rg-in rg-big" id="rgP4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div class="rg-err" id="rgP4E" role="alert"></div></div>';
+    var p = D.getElementById('rgP4'), e = D.getElementById('rgP4E'), go = D.getElementById('rgIdGo');
+    go.textContent = 'عرض البيانات'; p.focus();
+    var send = function () {
+      var v = dig(p.value); if (v.length !== 4) { e.textContent = 'اكتب ٤ أرقام'; return; }
+      go.disabled = true; go.textContent = 'جارٍ التحقق…';
+      api('reg.lookup', { id: id, p4: v }).then(function (r) {
+        go.disabled = false; go.textContent = 'عرض البيانات';
+        if (!r.ok) { e.textContent = r.error; return; }
+        p4 = v; mode = 'edit'; Object.keys(r.data || {}).forEach(function (k) { if (r.data[k] !== '' && r.data[k] != null) d[k] = r.data[k]; });
+        steps.forEach(function (st) { st.fields.forEach(function (f) { if (f.type === 'checks' && typeof d[f.id] === 'string') d[f.id] = d[f.id] ? d[f.id].split(/،\s*|,\s*/) : []; }); });
+        si = 0; step();
+      });
+    };
+    p.oninput = function () { p.value = dig(p.value).slice(0, 4); e.textContent = ''; if (p.value.length === 4) send(); };
+    go.onclick = send;
+  }
+
+  /* ---------- الخطوات ---------- */
+  var shown = function (f) {
+    if (!f.showIf) return true; var v = d[f.showIf.field]; if (v && typeof v === 'object' && 'list' in v) v = v.list || 'سليم';
+    if (f.showIf.eq != null) return String(v) === String(f.showIf.eq); if (f.showIf.ne != null) return !!v && String(v) !== String(f.showIf.ne); return true;
+  };
+  function step() {
+    var st = steps[si]; var fields = st.fields.filter(function (f) { return !f.key; });
+    if (!fields.length) { si++; return si < steps.length ? step() : review(); }
+    frame(st.title, st.desc, (mode === 'edit' && si === 0 ? '<div class="rg-ban ok">تعديل بيانات طالب مسجّل. غيّر ما تريد ثم احفظ في الخطوة الأخيرة.</div>' : '') + fields.map(field).join(''),
+      '<button class="rg-btn w" type="button" id="rgBack">→ رجوع</button><button class="rg-btn" type="button" id="rgNext">التالي</button>', si + 1);
+    fields.forEach(bind);
+    D.getElementById('rgBack').onclick = function () { if (si === 0) idStep(); else { si--; step(); } };
+    D.getElementById('rgNext').onclick = function () { if (validate(fields)) { si++; si < steps.length ? step() : review(); } };
+  }
+  function lbl(f) { return '<label class="rg-lb" for="f_' + f.id + '">' + esc(f.label) + (f.required ? ' <span class="req">*</span>' : ' <span class="opt">(اختياري)</span>') + '</label>' + (f.help ? '<div class="rg-h">' + esc(f.help) + '</div>' : ''); }
+  function field(f) {
+    var v = d[f.id], h = '';
+    if (f.type === 'note') return '<div class="rg-note"><b>' + esc(f.label) + '</b>' + esc(f.help || '') + '</div>';
+    var wrap = function (inner) { return '<div class="rg-f" id="w_' + f.id + '"' + (shown(f) ? '' : ' hidden') + '>' + lbl(f) + inner + '<div class="rg-err" role="alert"></div></div>'; };
+    switch (f.type) {
+      case 'textarea': return wrap('<textarea class="rg-in" id="f_' + f.id + '">' + esc(v || '') + '</textarea>');
+      case 'date': return wrap('<input class="rg-in" type="date" id="f_' + f.id + '" value="' + esc(v || '') + '">');
+      case 'tel': case 'id': case 'number': return wrap('<input class="rg-in" id="f_' + f.id + '" inputmode="numeric" dir="ltr" style="text-align:right" value="' + esc(v || '') + '"' + (f.type === 'tel' ? ' maxlength="10" placeholder="05xxxxxxxx"' : f.type === 'id' ? ' maxlength="10"' : '') + '>');
+      case 'select': {
+        var opts = f.options || [], oth = v && opts.indexOf(v) < 0;
+        return wrap('<select class="rg-in" id="f_' + f.id + '"><option value="">اختر…</option>' + opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + (f.other ? '<option value="__o"' + (oth ? ' selected' : '') + '>غير ذلك</option>' : '') + '</select>' + (f.other ? '<input class="rg-in" id="o_' + f.id + '" placeholder="اكتب التوضيح"' + (oth ? '' : ' hidden') + ' value="' + esc(oth ? v : '') + '">' : ''));
+      }
+      case 'pills': case 'radio': {
+        var opts2 = f.options || [], oth2 = v && opts2.indexOf(v) < 0;
+        return wrap('<div class="' + (f.type === 'pills' ? 'rg-pills' : 'rg-radios') + '" role="radiogroup">' + opts2.map(function (o) { return '<button type="button" class="rg-pill' + (o === v ? ' on' : '') + '" data-v="' + esc(o) + '" role="radio" aria-checked="' + (o === v) + '">' + esc(o) + '</button>'; }).join('') + (f.other ? '<button type="button" class="rg-pill' + (oth2 ? ' on' : '') + '" data-v="__o">غير ذلك</button>' : '') + '</div>' + (f.other ? '<input class="rg-in" id="o_' + f.id + '" placeholder="اكتب التوضيح"' + (oth2 ? '' : ' hidden') + ' value="' + esc(oth2 ? v : '') + '">' : ''));
+      }
+      case 'checks': {
+        var arr = Array.isArray(v) ? v : [];
+        return wrap('<div class="rg-checks">' + (f.options || []).map(function (o) { var on = arr.indexOf(o) >= 0; return '<label class="rg-ck' + (on ? ' on' : '') + '"><input type="checkbox" value="' + esc(o) + '"' + (on ? ' checked' : '') + '>' + esc(o) + '</label>'; }).join('') + '</div>');
+      }
+      case 'counts': {
+        var c = Array.isArray(v) ? v : [];
+        return wrap('<div class="rg-cnt">' + (f.parts || []).map(function (p, i) { return '<label>' + esc(p) + '<input class="rg-in" inputmode="numeric" maxlength="2" data-i="' + i + '" value="' + esc(c[i] != null ? c[i] : '') + '"></label>'; }).join('') + '</div>');
+      }
+      case 'health': {
+        var hv = v && typeof v === 'object' ? v : { list: '', detail: '' }; var sick = hv.list && hv.list !== 'سليم';
+        var sel = sick ? hv.list.split(/،\s*/) : []; var det = {}; String(hv.detail || '').split(/\s*؛\s*/).forEach(function (x) { var m = x.match(/^(.+?):\s*(.*)$/); if (m) det[m[1]] = m[2]; });
+        return wrap('<div class="rg-hl"><button type="button" class="rg-hb' + (hv.list === 'سليم' ? ' on' : '') + '" data-h="0"><span>💚</span>سليم ولا يعاني من أي حالة</button><button type="button" class="rg-hb y' + (sick ? ' on' : '') + '" data-h="1"><span>🩺</span>نعم، توجد حالة صحية أو ملاحظات</button></div>' +
+          '<div class="rg-checks rg-hc"' + (sick ? '' : ' hidden') + '>' + (f.options || []).map(function (o) { var name = o.replace(/\*$/, ''), on = sel.indexOf(name) >= 0; return '<div><label class="rg-ck' + (on ? ' on' : '') + '"><input type="checkbox" value="' + esc(name) + '"' + (on ? ' checked' : '') + '>' + esc(name) + '</label>' + (/\*$/.test(o) ? '<input class="rg-in rg-det" data-d="' + esc(name) + '" placeholder="' + (name === 'أخرى' ? 'اذكر الحالة' : 'يُذكر نوعها') + '"' + (on ? '' : ' hidden') + ' value="' + esc(det[name] || '') + '">' : '') + '</div>'; }).join('') + '</div>');
+      }
+      case 'file': return wrap('<label class="rg-file"><span>📎</span><b id="fn_' + f.id + '">' + (v && v.name ? esc(v.name) : 'اختر ملفاً (PDF أو صورة)') + '</b><input type="file" id="f_' + f.id + '" accept="application/pdf,image/*"></label>');
+      default: return wrap('<input class="rg-in" id="f_' + f.id + '" value="' + esc(v || '') + '"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + '>');
+    }
+  }
+  function refreshShown() { steps[si] && steps[si].fields.forEach(function (f) { var w = D.getElementById('w_' + f.id); if (w) w.hidden = !shown(f); }); }
+  function bind(f) {
+    var w = D.getElementById('w_' + f.id); if (!w) return;
+    var set = function (v) { d[f.id] = v; w.classList.remove('bad'); w.querySelector('.rg-err').textContent = ''; refreshShown(); };
+    var inp = D.getElementById('f_' + f.id), oth = D.getElementById('o_' + f.id);
+    if (['text', 'textarea', 'date', 'id', 'tel', 'number', undefined].indexOf(f.type) >= 0 && inp) inp.oninput = function () { if (f.type !== 'text' && f.type !== 'textarea' && f.type !== 'date') inp.value = dig(inp.value); set(inp.value); };
+    if (f.type === 'select') { inp.onchange = function () { if (oth) oth.hidden = inp.value !== '__o'; set(inp.value === '__o' ? (oth.value || '') : inp.value); if (inp.value === '__o' && oth) oth.focus(); }; if (oth) oth.oninput = function () { set(oth.value); }; }
+    if (f.type === 'pills' || f.type === 'radio') {
+      w.querySelectorAll('.rg-pill').forEach(function (b) { b.onclick = function () { w.querySelectorAll('.rg-pill').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); }); b.classList.add('on'); b.setAttribute('aria-checked', 'true'); var o = b.dataset.v === '__o'; if (oth) { oth.hidden = !o; if (o) oth.focus(); } set(o ? (oth ? oth.value : '') : b.dataset.v); }; });
+      if (oth) oth.oninput = function () { set(oth.value); };
+    }
+    if (f.type === 'checks') w.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.onchange = function () { c.parentNode.classList.toggle('on', c.checked); set([].slice.call(w.querySelectorAll('input:checked')).map(function (x) { return x.value; })); }; });
+    if (f.type === 'counts') w.querySelectorAll('input').forEach(function (c) { c.oninput = function () { c.value = dig(c.value).slice(0, 2); var a = Array.isArray(d[f.id]) ? d[f.id].slice() : ['', '', '']; a[+c.dataset.i] = c.value; set(a); }; });
+    if (f.type === 'health') {
+      var hc = w.querySelector('.rg-hc');
+      var collect = function () { var list = [].slice.call(hc.querySelectorAll('input[type=checkbox]:checked')).map(function (x) { return x.value; }); var det = [].slice.call(hc.querySelectorAll('.rg-det')).filter(function (x) { return !x.hidden && x.value.trim(); }).map(function (x) { return x.dataset.d + ': ' + x.value.trim(); }); set({ list: list.join('، '), detail: det.join(' ؛ '), sick: true }); };
+      w.querySelectorAll('.rg-hb').forEach(function (b) { b.onclick = function () { w.querySelectorAll('.rg-hb').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); if (b.dataset.h === '0') { hc.hidden = true; set({ list: 'سليم', detail: '' }); } else { hc.hidden = false; collect(); } }; });
+      hc.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.onchange = function () { c.closest('.rg-ck').classList.toggle('on', c.checked); var dd = c.closest('div').querySelector('.rg-det'); if (dd) { dd.hidden = !c.checked; if (c.checked) dd.focus(); } collect(); }; });
+      hc.querySelectorAll('.rg-det').forEach(function (x) { x.oninput = collect; });
+    }
+    if (f.type === 'file') inp.onchange = function () {
+      var file = inp.files[0]; if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { w.querySelector('.rg-err').textContent = 'حجم الملف أكبر من ٥ ميجابايت'; inp.value = ''; return; }
+      var r = new FileReader(); r.onload = function () { set({ name: file.name, type: file.type, data: r.result }); D.getElementById('fn_' + f.id).textContent = file.name; }; r.readAsDataURL(file);
+    };
+  }
+  function validate(fields) {
+    var first = null;
+    fields.forEach(function (f) {
+      var w = D.getElementById('w_' + f.id); if (!w || w.hidden || f.type === 'note') return;
+      var v = d[f.id], msg = '';
+      if (f.required && f.type !== 'file') {
+        if (f.type === 'counts') { if (!Array.isArray(v) || v.length < (f.parts || []).length || v.some(function (x) { return x === '' || x == null; })) msg = 'أكمل الأرقام الثلاثة'; }
+        else if (f.type === 'health') { if (!v || !v.list) msg = v && v.sick ? 'اختر حالة واحدة على الأقل' : 'اختر أحد الخيارين'; }
+        else if (v == null || String(v).trim() === '' || (Array.isArray(v) && !v.length)) msg = 'هذا الحقل مطلوب';
+      }
+      if (!msg && v && f.type === 'tel' && !/^05\d{8}$/.test(dig(v))) msg = 'رقم الجوال يبدأ بـ 05 ومن ١٠ أرقام';
+      if (!msg && v && f.type === 'id' && dig(v).length !== 10) msg = 'يجب أن يكون ١٠ أرقام';
+      if (!msg && f.type === 'health' && v && v.sick) { var need = [].slice.call(w.querySelectorAll('.rg-det')).filter(function (x) { return !x.hidden && !x.value.trim(); }); if (need.length) msg = 'اكتب التوضيح للحالات المختارة'; }
+      if (msg) { w.classList.add('bad'); w.querySelector('.rg-err').textContent = msg; if (!first) first = w; }
+    });
+    if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); var i = first.querySelector('input,select,textarea,button'); if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, 300); return false; }
+    return true;
+  }
+
+  /* ---------- المراجعة والإقرار ---------- */
+  function review() {
+    var nameF = null; steps.forEach(function (st) { st.fields.forEach(function (f) { if (!nameF && f.type === 'text' && /اسم/.test(f.label) && /طالب|الابن|الطفل/.test(f.label)) nameF = f; }); });
+    frame(mode === 'edit' ? 'حفظ التعديلات' : 'الإقرار والإرسال', '',
+      '<div class="rg-sum"><div><span>رقم الهوية</span><b dir="ltr">' + esc(d[keyF.id]) + '</b></div>' + (nameF && d[nameF.id] ? '<div><span>اسم الطالب</span><b>' + esc(d[nameF.id]) + '</b></div>' : '') + '</div>' +
+      (cfg.terms ? '<div class="rg-f"><span class="rg-lb">اشتراطات البرنامج</span><div class="rg-terms">' + esc(cfg.terms) + '</div></div>' : '') +
+      '<label class="rg-consent"><input type="checkbox" id="rgOk">' + esc(cfg.consent) + '</label><div class="rg-err" id="rgSE" role="alert"></div>',
+      '<button class="rg-btn w" type="button" id="rgBack">→ رجوع</button><button class="rg-btn y" type="button" id="rgSend" disabled>' + (mode === 'edit' ? 'حفظ وتحديث البيانات' : 'إرسال التسجيل') + '</button>', steps.length + 1);
+    var ok = D.getElementById('rgOk'), send = D.getElementById('rgSend');
+    ok.onchange = function () { send.disabled = !ok.checked; };
+    D.getElementById('rgBack').onclick = function () { si = steps.length - 1; step(); };
+    send.onclick = function () {
+      send.disabled = true; send.textContent = 'جارٍ الإرسال…';
+      var out = {}; steps.forEach(function (st) { st.fields.forEach(function (f) { if (f.type === 'note') return; var w = D.getElementById('w_' + f.id); if (!shown(f)) return; var v = d[f.id]; if (f.type === 'health' && v) v = { list: v.list, detail: v.detail }; if (v !== undefined) out[f.id] = v; }); });
+      out[keyF.id] = d[keyF.id];
+      api('reg.submit', { data: out, p4: p4 }).then(function (r) {
+        if (!r.ok) { send.disabled = false; send.textContent = mode === 'edit' ? 'حفظ وتحديث البيانات' : 'إرسال التسجيل'; D.getElementById('rgSE').textContent = r.error || 'تعذّر الإرسال'; return; }
+        done(r, nameF);
+      });
+    };
+  }
+  function done(r, nameF) {
+    var m = D.createElement('div'); m.className = 'rg-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="rg-mb"><div class="ic">✓</div><h3>' + (r.isNew ? 'تم استلام التسجيل' : 'تم تحديث البيانات') + '</h3><p>' + esc(r.doneMsg) + '</p>' +
+      '<div class="rg-sum" style="text-align:right">' + (nameF && d[nameF.id] ? '<div><span>الطالب</span><b>' + esc(d[nameF.id]) + '</b></div>' : '') + '<div><span>رقم الهوية</span><b dir="ltr">' + esc(d[keyF.id]) + '</b></div></div>' +
+      (r.payProgram ? '<a class="rg-btn y" href="' + esc(r.payProgram) + '" target="_blank" rel="noopener">الانتقال لسداد رسوم البرنامج</a>' : '') +
+      (r.transport && r.payTransport ? '<a class="rg-btn n" href="' + esc(r.payTransport) + '" target="_blank" rel="noopener">الانتقال لسداد رسوم النقل</a>' : '') +
+      '<button class="rg-btn w" type="button" style="flex:auto">إغلاق</button></div>';
+    D.body.appendChild(m); m.querySelector('button').onclick = function () { m.remove(); d = {}; mode = 'new'; p4 = ''; steps.forEach(function (st) { st.fields.forEach(function (f) { if (f.def != null) d[f.id] = f.def; }); }); idStep(); };
+  }
+})();
