@@ -195,7 +195,7 @@
     var hasTerms = fields.some(function (f) { return f.split || f.all; });
     // في الخطوة الأولى: بطاقة الرسوم أولاً، ثم عنوان الخطوة (مثل «التسجيل في النقل») وأسئلتها
     var fc = si === 0 ? feesCard() : '';
-    frame(fc ? '' : st.title, fc ? '' : st.desc, (mode === 'edit' && si === 0 ? '<div class="rg-ban ok">تعديل بيانات طالب مسجّل. غيّر ما تريد ثم احفظ في الخطوة الأخيرة.</div>' : '') + (fc ? fc + '<h3 class="rg-st">' + esc(st.title) + '</h3>' + (st.desc ? '<p class="rg-sd">' + esc(st.desc) + '</p>' : '') : '') + (hasTerms ? policyLink() : '') + fields.map(field).join(''),
+    frame(fc ? '' : st.title, fc ? '' : st.desc, (mode === 'edit' && si === 0 ? '<div class="rg-ban ok">تعديل بيانات طالب مسجّل. غيّر ما تريد ثم احفظ في الخطوة الأخيرة.</div>' : '') + (fc ? fc + '<h3 class="rg-st">' + esc(st.title) + '</h3>' + (st.desc ? '<p class="rg-sd">' + esc(st.desc) + '</p>' : '') : '') + fields.map(field).join(''),
       '<button class="rg-btn w" type="button" id="rgBack">→ رجوع</button><button class="rg-btn" type="button" id="rgNext">التالي</button>', si + 1);
     fields.forEach(bind);
     var pl = D.getElementById('rgPol'); if (pl) pl.onclick = policyModal;
@@ -306,6 +306,7 @@
     var nameF = null; steps.forEach(function (st) { st.fields.forEach(function (f) { if (!nameF && f.type === 'text' && /اسم/.test(f.label) && /طالب|الابن|الطفل/.test(f.label)) nameF = f; }); });
     frame(mode === 'edit' ? 'حفظ التعديلات' : 'الإقرار والإرسال', '',
       '<div class="rg-sum"><div><span>رقم الهوية</span><b dir="ltr">' + esc(d[keyF.id]) + '</b></div>' + (nameF && d[nameF.id] ? '<div><span>اسم الطالب</span><b>' + esc(d[nameF.id]) + '</b></div>' : '') + '</div>' +
+      (String(cfg.policy || '').trim() ? '<div class="rg-f"><span class="rg-lb">سياسة البرنامج</span><div class="rg-terms" style="max-height:340px"><ol class="rg-tl">' + String(cfg.policy).split(/\n+/).map(function (l) { return l.replace(/^[\s\-–•*\d٠-٩.)(]+/, '').trim(); }).filter(Boolean).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol></div></div>' : '') +
       ((cfg.termsList || []).length ? '<div class="rg-f"><span class="rg-lb">اشتراطات البرنامج</span><div class="rg-terms"><ol class="rg-tl">' + cfg.termsList.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div></div>' : '') +
       '<label class="rg-consent"><input type="checkbox" id="rgOk">' + esc(cfg.consent) + '</label><div class="rg-err" id="rgSE" role="alert"></div>',
       '<button class="rg-btn w" type="button" id="rgBack">→ رجوع</button><button class="rg-btn y" type="button" id="rgSend" disabled>' + (mode === 'edit' ? 'حفظ وتحديث البيانات' : 'إرسال التسجيل') + '</button>', steps.length + 1);
