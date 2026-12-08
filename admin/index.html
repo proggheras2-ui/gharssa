@@ -550,9 +550,11 @@ const VIEWS={
   <div class="grid2"><div class="f">ورقة التسجيل في الشيت (الفصل الحالي)<select data-c="sheet">${[...new Set([c.sheet,...(r.sheets||[])])].map(x=>`<option ${x===c.sheet?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
   <div class="f">سؤال الرغبة في النقل<select data-c="transportField"><option value="">— بلا —</option>${allF().filter(f=>f.options&&f.type!=='health').map(f=>`<option value="${f.id}" ${f.id===c.transportField?'selected':''}>${esc(f.label)}</option>`).join('')}</select></div></div>
   <label class="chk"><input type="checkbox" data-c="allowEdit" ${c.allowEdit?'checked':''}> السماح لولي الأمر بتعديل بيانات ابنه بعد الإرسال (برقم الهوية + آخر ٤ أرقام من الجوال)</label>
+  <div class="grid2"><div class="f">تاريخ بداية الدراسة (يبدأ منه التعديل)<input type="date" data-c="editStart" value="${esc(c.editStart||'')}"></div><div class="f">مدة السماح بالتعديل (أيام)<input type="number" min="1" max="60" data-c="editDays" value="${esc(c.editDays||7)}"></div></div>
+  <p class="help">إن تركت التاريخ فارغاً يبقى التعديل متاحاً دائماً. التسجيل الجديد لا يتأثر بهذه المدة.</p>
   <h3 class="sub">النصوص وروابط السداد</h3>
   <div class="grid2"><div class="f">عنوان الاستمارة<input data-c="title" value="${esc(c.title||'')}"></div><div class="f">نص الترحيب<input data-c="intro" value="${esc(c.intro||'')}"></div></div>
-  <div class="f">اشتراطات البرنامج (تظهر قبل الإرسال، اتركها فارغة لإخفائها)<textarea data-c="terms" rows="4">${esc(c.terms||'')}</textarea></div>
+  <div class="f">اشتراطات البرنامج (كل بند في سطر، ويُحفظ كل بند في عمود مستقل بالشيت)<textarea data-c="terms" rows="4">${esc(c.terms||'')}</textarea></div>
   <div class="f">نص الإقرار قبل الإرسال<textarea data-c="consent" rows="2">${esc(c.consent||'')}</textarea></div>
   <div class="f">رسالة التأكيد بعد الإرسال<textarea data-c="doneMsg" rows="2">${esc(c.doneMsg||'')}</textarea></div>
   <div class="grid2"><div class="f">رابط سداد رسوم البرنامج<input type="url" dir="ltr" data-c="payProgram" value="${esc(c.payProgram||'')}" placeholder="https://"></div><div class="f">رابط سداد رسوم النقل<input type="url" dir="ltr" data-c="payTransport" value="${esc(c.payTransport||'')}" placeholder="https://"></div></div>
@@ -569,7 +571,7 @@ const VIEWS={
     <div class="grid2" style="margin-top:6px">${f.type==='note'?'':f.type==='counts'||f.type==='health'?`<div class="f">الأعمدة (عمود في كل سطر)<textarea data-s="${i}" data-f="${j}" data-k="cols" rows="2">${esc((f.cols||[]).join('\n'))}</textarea></div>`:`<div class="f">العمود في الشيت<input list="rgHeads" data-s="${i}" data-f="${j}" data-k="col" value="${esc(f.col||'')}"></div>`}<div class="f">نص المساعدة<input data-s="${i}" data-f="${j}" data-k="help" value="${esc(f.help||'')}"></div></div>
     ${HAS_OPT.includes(f.type)?`<div class="f">الخيارات (خيار في كل سطر${f.type==='health'?'، وضع * بعد الحالة التي تحتاج توضيحاً':''})<textarea data-s="${i}" data-f="${j}" data-k="options" rows="3">${esc((f.options||[]).join('\n'))}</textarea></div>${f.type!=='health'?`<label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="other" ${f.other?'checked':''}> إضافة خيار «غير ذلك» مع حقل نصي</label>`:''}`:''}
     ${f.type==='counts'?`<div class="f">عناوين الأرقام (عنوان في كل سطر)<textarea data-s="${i}" data-f="${j}" data-k="parts" rows="3">${esc((f.parts||[]).join('\n'))}</textarea></div>`:''}
-    ${f.key?'<p class="help">🔑 حقل البحث برقم الهوية ومنع التكرار</p>':''}${f.verify?'<p class="help">📱 يُستخدم آخر ٤ أرقام منه للتحقق قبل تعديل البيانات</p>':f.type==='tel'?`<button class="btn sm g" data-vf="${i},${j}">اجعله جوال التحقق</button>`:''}
+    ${['text','textarea'].includes(f.type)?`<label class="chk"><input type="checkbox" data-s="${i}" data-f="${j}" data-k="geo" ${f.geo?'checked':''}> زر «استخدم موقعي الحالي»</label>`:''}${f.key?'<p class="help">🔑 حقل البحث برقم الهوية ومنع التكرار</p>':''}${f.verify?'<p class="help">📱 يُستخدم آخر ٤ أرقام منه للتحقق قبل تعديل البيانات</p>':f.type==='tel'?`<button class="btn sm g" data-vf="${i},${j}">اجعله جوال التحقق</button>`:''}
    </div>`).join('')}
    <button class="btn sm" data-af="${i}">+ إضافة سؤال</button></div>`).join('')}</div>
   <div class="row" style="margin:10px 0 18px"><button class="btn g" id="rgAS">+ إضافة خطوة</button></div>
@@ -578,7 +580,7 @@ const VIEWS={
   function allF(){return c.steps.flatMap(s=>s.fields)}
   const lines=v=>String(v).split('\n').map(x=>x.trim()).filter(Boolean);
   function bind(){
-   P.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{c[i.dataset.c]=i.type==='checkbox'?i.checked:i.value.trim()});
+   P.querySelectorAll('[data-c]').forEach(i=>i.onchange=()=>{c[i.dataset.c]=i.type==='checkbox'?i.checked:i.type==='number'?+i.value:i.value.trim()});
    P.querySelectorAll('[data-s][data-k]').forEach(i=>i.onchange=()=>{const st=c.steps[+i.dataset.s],o=i.dataset.f!=null?st.fields[+i.dataset.f]:st,k=i.dataset.k;
     const v=i.type==='checkbox'?i.checked:['options','cols','parts'].includes(k)?lines(i.value):i.value;o[k]=v;
     if(k==='type'){if(['select','pills','radio','checks'].includes(v)&&!o.options)o.options=['خيار ١','خيار ٢'];if(v==='counts'&&!o.parts){o.parts=['','',''];o.cols=['','','']}draw()}

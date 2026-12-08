@@ -32,9 +32,17 @@
     '.rg-ck input{width:20px;height:20px;accent-color:#0AA4AD;flex:none}.rg-ck.on{border-color:#0AA4AD;background:#DDF4F5}',
     '.rg-cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rg-cnt label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:#5A6390}.rg-cnt input{text-align:center;font-size:22px;font-weight:700}',
     '.rg-hl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rg-hb{font:inherit;border:2px solid #D9E2EE;background:#fff;border-radius:18px;padding:14px;cursor:pointer;font-weight:700;font-size:16px;color:#283370;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}',
-    '.rg-hb span{font-size:30px}.rg-hb.on{border-color:#0AA4AD;background:#DDF4F5;box-shadow:0 4px 0 #0AA4AD}.rg-hb.on.y{border-color:#DE4A52;background:#FBE3E4;box-shadow:0 4px 0 #DE4A52}',
+    '.rg-hb svg{width:34px;height:34px}.rg-hb[data-h="0"] svg{color:#0AA4AD}.rg-hb[data-h="1"] svg{color:#DE4A52}.rg-hb.on{border-color:#0AA4AD;background:#DDF4F5;box-shadow:0 4px 0 #0AA4AD}.rg-hb.on.y{border-color:#DE4A52;background:#FBE3E4;box-shadow:0 4px 0 #DE4A52}',
     '.rg-det{margin-top:-2px}',
-    '.rg-file{display:flex;align-items:center;gap:12px;border:2px dashed #B4C0D2;border-radius:16px;padding:14px;cursor:pointer;color:#283370;font-weight:700;background:#F6F8FB}.rg-file input{display:none}.rg-file span{font-size:28px}',
+    '.rg-file{display:flex;align-items:center;gap:12px;border:2px dashed #B4C0D2;border-radius:16px;padding:14px;cursor:pointer;color:#283370;font-weight:700;background:#F6F8FB}.rg-file input{display:none}.rg-file svg{width:28px;height:28px;color:#0AA4AD;flex:none}',
+    '.rg-tel{display:flex;direction:ltr;border:2px solid #D9E2EE;border-radius:16px;overflow:hidden;background:#F6F8FB}.rg-tel:focus-within{border-color:#0AA4AD;background:#fff;box-shadow:0 0 0 4px rgba(10,164,173,.12)}.rg-tel span{display:grid;place-items:center;padding:0 14px;background:#EEF3F8;color:#283370;font-weight:700;font-size:17px;border-right:2px solid #D9E2EE}.rg-tel input{border:0!important;box-shadow:none!important;border-radius:0;flex:1;min-width:0;text-align:left;letter-spacing:1px}',
+    '.rg-f.bad .rg-tel{border-color:#DE4A52}',
+    '.rg-geo{font:inherit;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:2px solid #0AA4AD;background:#DDF4F5;color:#07818A;border-radius:14px;padding:10px 16px;font-weight:700;font-size:16px;cursor:pointer;min-height:48px}.rg-geo svg{width:22px;height:22px}.rg-geo:disabled{opacity:.6}',
+    '.rg-tl{margin:0;padding:0 22px 0 0;line-height:1.9;color:#283370}.rg-tl li{margin-bottom:4px}',
+    '.rg-pay{display:flex;align-items:center;gap:14px;text-align:right;text-decoration:none;border-radius:20px;padding:14px 16px;color:#283370;background:#FFF3D6;border:2px solid #FDB515;box-shadow:0 5px 0 #D9960A;transition:transform .12s}.rg-pay:active{transform:translateY(4px);box-shadow:0 1px 0 #D9960A}',
+    '.rg-pay.t{background:#E8EAF4;border-color:#283370;box-shadow:0 5px 0 #1B2350}.rg-pay .pi{width:52px;height:52px;border-radius:16px;background:#FDB515;display:grid;place-items:center;flex:none}.rg-pay.t .pi{background:#283370;color:#fff}.rg-pay .pi svg{width:28px;height:28px}',
+    '.rg-pay b{display:block;font-size:18px}.rg-pay small{display:block;font-size:14px;color:#5A6390}.rg-pay .ar{margin-inline-start:auto;font-size:22px;font-weight:700}',
+    '.rg-gentle{background:#DDF4F5;color:#07818A;border-radius:16px;padding:12px 14px;font-weight:700;line-height:1.8}',
     '.rg-note{background:#EEF3F8;border-radius:16px;padding:12px 14px;color:#283370}.rg-note b{display:block;margin-bottom:2px}',
     '.rg-err{color:#B5343C;font-size:14px;font-weight:700;min-height:0}.rg-f.bad .rg-in,.rg-f.bad .rg-pill,.rg-f.bad .rg-ck,.rg-f.bad .rg-hb{border-color:#DE4A52}',
     '.rg-ft{display:flex;gap:10px;padding:16px 24px 22px;border-top:2px solid #EEF3F8}',
@@ -54,6 +62,17 @@
   ].join('');
   D.head.appendChild(css);
 
+  var IC = {
+    ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.4C1 8.3 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.8 4.5 7.1C19.5 16.4 12 21 12 21z"/></svg>',
+    med: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+    clip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>',
+    card: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="#283370" stroke-width="2.2"/><path stroke="#283370" stroke-width="2.6" d="M2.5 10h19"/><path stroke="#283370" stroke-width="2.2" stroke-linecap="round" d="M6.5 15h4"/></svg>',
+    bus: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path stroke="currentColor" stroke-width="2.2" d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r="1.2" fill="currentColor"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:46px;height:46px"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+  };
+  var tel9 = function (v) { var x = dig(v); if (/^(00)?966/.test(x)) x = x.replace(/^(00)?966/, ''); if (x.charAt(0) === '0') x = x.slice(1); return x.slice(0, 9); };
+  var geoBtn = function (f) { return f.geo ? '<button type="button" class="rg-geo">' + IC.pin + '<span> استخدم موقعي الحالي</span></button>' : ''; };
   var cfg = null, steps = [], d = {}, mode = 'new', p4 = '', si = 0, keyF = null, verF = null;
   box.innerHTML = '<div class="rg"><div class="rg-load">جارٍ تحميل الاستمارة…</div></div>';
   api('reg.cfg').then(function (r) {
@@ -87,7 +106,7 @@
         if (!r.ok) { err.textContent = r.error; return; }
         d[keyF.id] = id;
         if (!r.exists) { mode = 'new'; si = 0; step(); return; }
-        if (r.locked) { x.innerHTML = '<div class="rg-ban info">هذا الطالب مسجّل مسبقاً في برنامج غرس. لتعديل بياناته تواصل مع إدارة البرنامج.</div>'; return; }
+        if (r.locked) { x.innerHTML = '<div class="rg-ban info">هذا الطالب مسجّل مسبقاً في برنامج غرس. ' + esc(r.msg || 'لتعديل بياناته تواصل مع إدارة البرنامج.') + '</div>'; return; }
         verify(id);
       });
     };
@@ -136,9 +155,10 @@
     if (f.type === 'note') return '<div class="rg-note"><b>' + esc(f.label) + '</b>' + esc(f.help || '') + '</div>';
     var wrap = function (inner) { return '<div class="rg-f" id="w_' + f.id + '"' + (shown(f) ? '' : ' hidden') + '>' + lbl(f) + inner + '<div class="rg-err" role="alert"></div></div>'; };
     switch (f.type) {
-      case 'textarea': return wrap('<textarea class="rg-in" id="f_' + f.id + '">' + esc(v || '') + '</textarea>');
+      case 'textarea': return wrap('<textarea class="rg-in" id="f_' + f.id + '">' + esc(v || '') + '</textarea>' + geoBtn(f));
       case 'date': return wrap('<input class="rg-in" type="date" id="f_' + f.id + '" value="' + esc(v || '') + '">');
-      case 'tel': case 'id': case 'number': return wrap('<input class="rg-in" id="f_' + f.id + '" inputmode="numeric" dir="ltr" style="text-align:right" value="' + esc(v || '') + '"' + (f.type === 'tel' ? ' maxlength="10" placeholder="05xxxxxxxx"' : f.type === 'id' ? ' maxlength="10"' : '') + '>');
+      case 'tel': return wrap('<div class="rg-tel"><span>+966</span><input class="rg-in" id="f_' + f.id + '" inputmode="numeric" maxlength="14" placeholder="5XXXXXXXX" autocomplete="tel-national" value="' + esc(tel9(v)) + '"></div>');
+      case 'id': case 'number': return wrap('<input class="rg-in" id="f_' + f.id + '" inputmode="numeric" dir="ltr" style="text-align:right" value="' + esc(v || '') + '"' + (f.type === 'tel' ? ' maxlength="10" placeholder="05xxxxxxxx"' : f.type === 'id' ? ' maxlength="10"' : '') + '>');
       case 'select': {
         var opts = f.options || [], oth = v && opts.indexOf(v) < 0;
         return wrap('<select class="rg-in" id="f_' + f.id + '"><option value="">اختر…</option>' + opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + (f.other ? '<option value="__o"' + (oth ? ' selected' : '') + '>غير ذلك</option>' : '') + '</select>' + (f.other ? '<input class="rg-in" id="o_' + f.id + '" placeholder="اكتب التوضيح"' + (oth ? '' : ' hidden') + ' value="' + esc(oth ? v : '') + '">' : ''));
@@ -158,11 +178,11 @@
       case 'health': {
         var hv = v && typeof v === 'object' ? v : { list: '', detail: '' }; var sick = hv.list && hv.list !== 'سليم';
         var sel = sick ? hv.list.split(/،\s*/) : []; var det = {}; String(hv.detail || '').split(/\s*؛\s*/).forEach(function (x) { var m = x.match(/^(.+?):\s*(.*)$/); if (m) det[m[1]] = m[2]; });
-        return wrap('<div class="rg-hl"><button type="button" class="rg-hb' + (hv.list === 'سليم' ? ' on' : '') + '" data-h="0"><span>💚</span>سليم ولا يعاني من أي حالة</button><button type="button" class="rg-hb y' + (sick ? ' on' : '') + '" data-h="1"><span>🩺</span>نعم، توجد حالة صحية أو ملاحظات</button></div>' +
+        return wrap('<div class="rg-hl"><button type="button" class="rg-hb' + (hv.list === 'سليم' ? ' on' : '') + '" data-h="0">' + IC.ok + 'سليم ولا يعاني من أي حالة</button><button type="button" class="rg-hb y' + (sick ? ' on' : '') + '" data-h="1">' + IC.med + 'نعم، توجد حالة صحية أو ملاحظات</button></div>' +
           '<div class="rg-checks rg-hc"' + (sick ? '' : ' hidden') + '>' + (f.options || []).map(function (o) { var name = o.replace(/\*$/, ''), on = sel.indexOf(name) >= 0; return '<div><label class="rg-ck' + (on ? ' on' : '') + '"><input type="checkbox" value="' + esc(name) + '"' + (on ? ' checked' : '') + '>' + esc(name) + '</label>' + (/\*$/.test(o) ? '<input class="rg-in rg-det" data-d="' + esc(name) + '" placeholder="' + (name === 'أخرى' ? 'اذكر الحالة' : 'يُذكر نوعها') + '"' + (on ? '' : ' hidden') + ' value="' + esc(det[name] || '') + '">' : '') + '</div>'; }).join('') + '</div>');
       }
-      case 'file': return wrap('<label class="rg-file"><span>📎</span><b id="fn_' + f.id + '">' + (v && v.name ? esc(v.name) : 'اختر ملفاً (PDF أو صورة)') + '</b><input type="file" id="f_' + f.id + '" accept="application/pdf,image/*"></label>');
-      default: return wrap('<input class="rg-in" id="f_' + f.id + '" value="' + esc(v || '') + '"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + '>');
+      case 'file': return wrap('<label class="rg-file">' + IC.clip + '<b id="fn_' + f.id + '">' + (v && v.name ? esc(v.name) : 'اختر ملفاً (PDF أو صورة)') + '</b><input type="file" id="f_' + f.id + '" accept="application/pdf,image/*"></label>');
+      default: return wrap('<input class="rg-in" id="f_' + f.id + '" value="' + esc(v || '') + '"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + '>' + geoBtn(f));
     }
   }
   function refreshShown() { steps[si] && steps[si].fields.forEach(function (f) { var w = D.getElementById('w_' + f.id); if (w) w.hidden = !shown(f); }); }
@@ -170,7 +190,17 @@
     var w = D.getElementById('w_' + f.id); if (!w) return;
     var set = function (v) { d[f.id] = v; w.classList.remove('bad'); w.querySelector('.rg-err').textContent = ''; refreshShown(); };
     var inp = D.getElementById('f_' + f.id), oth = D.getElementById('o_' + f.id);
-    if (['text', 'textarea', 'date', 'id', 'tel', 'number', undefined].indexOf(f.type) >= 0 && inp) inp.oninput = function () { if (f.type !== 'text' && f.type !== 'textarea' && f.type !== 'date') inp.value = dig(inp.value); set(inp.value); };
+    if (['text', 'textarea', 'date', 'id', 'number', undefined].indexOf(f.type) >= 0 && inp) inp.oninput = function () { if (f.type !== 'text' && f.type !== 'textarea' && f.type !== 'date') inp.value = dig(inp.value); set(inp.value); };
+    if (f.type === 'tel') { if (d[f.id]) d[f.id] = tel9(d[f.id]); inp.oninput = function () { var x = dig(inp.value); if (/^(00)?966/.test(x)) x = x.replace(/^(00)?966/, ''); if (x.charAt(0) === '0') x = x.slice(1); inp.value = x.slice(0, 9); set(inp.value); }; }
+    var gb = w.querySelector('.rg-geo'); if (gb) gb.onclick = function () {
+      var er = w.querySelector('.rg-err');
+      if (!navigator.geolocation) { er.textContent = 'جهازك لا يدعم تحديد الموقع، الصق رابط الموقع من خرائط Google'; return; }
+      gb.disabled = true; gb.lastChild.textContent = ' جارٍ تحديد موقعك…';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var u = 'https://maps.google.com/?q=' + pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
+        inp.value = u; set(u); gb.disabled = false; gb.lastChild.textContent = ' تم إضافة موقعك الحالي ✓';
+      }, function (e) { gb.disabled = false; gb.lastChild.textContent = ' استخدم موقعي الحالي'; er.textContent = e.code === 1 ? 'اسمح للمتصفح بالوصول إلى موقعك ثم حاول مرة أخرى' : 'تعذّر تحديد الموقع، حاول مرة أخرى أو الصق الرابط'; }, { enableHighAccuracy: true, timeout: 15000 });
+    };
     if (f.type === 'select') { inp.onchange = function () { if (oth) oth.hidden = inp.value !== '__o'; set(inp.value === '__o' ? (oth.value || '') : inp.value); if (inp.value === '__o' && oth) oth.focus(); }; if (oth) oth.oninput = function () { set(oth.value); }; }
     if (f.type === 'pills' || f.type === 'radio') {
       w.querySelectorAll('.rg-pill').forEach(function (b) { b.onclick = function () { w.querySelectorAll('.rg-pill').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); }); b.classList.add('on'); b.setAttribute('aria-checked', 'true'); var o = b.dataset.v === '__o'; if (oth) { oth.hidden = !o; if (o) oth.focus(); } set(o ? (oth ? oth.value : '') : b.dataset.v); }; });
@@ -201,7 +231,7 @@
         else if (f.type === 'health') { if (!v || !v.list) msg = v && v.sick ? 'اختر حالة واحدة على الأقل' : 'اختر أحد الخيارين'; }
         else if (v == null || String(v).trim() === '' || (Array.isArray(v) && !v.length)) msg = 'هذا الحقل مطلوب';
       }
-      if (!msg && v && f.type === 'tel' && !/^05\d{8}$/.test(dig(v))) msg = 'رقم الجوال يبدأ بـ 05 ومن ١٠ أرقام';
+      if (!msg && v && f.type === 'tel' && !/^5\d{8}$/.test(dig(v))) msg = 'رقم الجوال ٩ أرقام ويبدأ بـ 5';
       if (!msg && v && f.type === 'id' && dig(v).length !== 10) msg = 'يجب أن يكون ١٠ أرقام';
       if (!msg && f.type === 'health' && v && v.sick) { var need = [].slice.call(w.querySelectorAll('.rg-det')).filter(function (x) { return !x.hidden && !x.value.trim(); }); if (need.length) msg = 'اكتب التوضيح للحالات المختارة'; }
       if (msg) { w.classList.add('bad'); w.querySelector('.rg-err').textContent = msg; if (!first) first = w; }
@@ -215,7 +245,7 @@
     var nameF = null; steps.forEach(function (st) { st.fields.forEach(function (f) { if (!nameF && f.type === 'text' && /اسم/.test(f.label) && /طالب|الابن|الطفل/.test(f.label)) nameF = f; }); });
     frame(mode === 'edit' ? 'حفظ التعديلات' : 'الإقرار والإرسال', '',
       '<div class="rg-sum"><div><span>رقم الهوية</span><b dir="ltr">' + esc(d[keyF.id]) + '</b></div>' + (nameF && d[nameF.id] ? '<div><span>اسم الطالب</span><b>' + esc(d[nameF.id]) + '</b></div>' : '') + '</div>' +
-      (cfg.terms ? '<div class="rg-f"><span class="rg-lb">اشتراطات البرنامج</span><div class="rg-terms">' + esc(cfg.terms) + '</div></div>' : '') +
+      ((cfg.termsList || []).length ? '<div class="rg-f"><span class="rg-lb">اشتراطات البرنامج</span><div class="rg-terms"><ol class="rg-tl">' + cfg.termsList.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div></div>' : '') +
       '<label class="rg-consent"><input type="checkbox" id="rgOk">' + esc(cfg.consent) + '</label><div class="rg-err" id="rgSE" role="alert"></div>',
       '<button class="rg-btn w" type="button" id="rgBack">→ رجوع</button><button class="rg-btn y" type="button" id="rgSend" disabled>' + (mode === 'edit' ? 'حفظ وتحديث البيانات' : 'إرسال التسجيل') + '</button>', steps.length + 1);
     var ok = D.getElementById('rgOk'), send = D.getElementById('rgSend');
@@ -233,10 +263,10 @@
   }
   function done(r, nameF) {
     var m = D.createElement('div'); m.className = 'rg-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-    m.innerHTML = '<div class="rg-mb"><div class="ic">✓</div><h3>' + (r.isNew ? 'تم استلام التسجيل' : 'تم تحديث البيانات') + '</h3><p>' + esc(r.doneMsg) + '</p>' +
+    m.innerHTML = '<div class="rg-mb"><div class="ic">' + IC.check + '</div><h3>' + (r.isNew ? 'تم استلام التسجيل' : 'تم تحديث البيانات') + '</h3><div class="rg-gentle">' + esc(r.doneMsg) + '</div>' +
       '<div class="rg-sum" style="text-align:right">' + (nameF && d[nameF.id] ? '<div><span>الطالب</span><b>' + esc(d[nameF.id]) + '</b></div>' : '') + '<div><span>رقم الهوية</span><b dir="ltr">' + esc(d[keyF.id]) + '</b></div></div>' +
-      (r.payProgram ? '<a class="rg-btn y" href="' + esc(r.payProgram) + '" target="_blank" rel="noopener">الانتقال لسداد رسوم البرنامج</a>' : '') +
-      (r.transport && r.payTransport ? '<a class="rg-btn n" href="' + esc(r.payTransport) + '" target="_blank" rel="noopener">الانتقال لسداد رسوم النقل</a>' : '') +
+      (r.payProgram ? '<a class="rg-pay" href="' + esc(r.payProgram) + '" target="_blank" rel="noopener"><span class="pi">' + IC.card + '</span><span><b>سداد رسوم البرنامج</b><small>متجر غراس · دفع آمن</small></span><span class="ar">←</span></a>' : '') +
+      (r.transport && r.payTransport ? '<a class="rg-pay t" href="' + esc(r.payTransport) + '" target="_blank" rel="noopener"><span class="pi">' + IC.bus + '</span><span><b>سداد رسوم النقل</b><small>لأنك اخترت الاشتراك في النقل</small></span><span class="ar">←</span></a>' : '') +
       '<button class="rg-btn w" type="button" style="flex:auto">إغلاق</button></div>';
     D.body.appendChild(m); m.querySelector('button').onclick = function () { m.remove(); d = {}; mode = 'new'; p4 = ''; steps.forEach(function (st) { st.fields.forEach(function (f) { if (f.def != null) d[f.id] = f.def; }); }); idStep(); };
   }
