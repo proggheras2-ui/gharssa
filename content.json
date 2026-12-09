@@ -1,5 +1,5 @@
 {
- "v": 19,
+ "v": 20,
  "site": {
   "titlePre": "برنامج",
   "name": "غرس",
@@ -64,22 +64,22 @@
   {
    "label": "مشاعركم",
    "href": "feelings.html",
-   "show": true
+   "show": false
   },
   {
    "label": "النقل",
    "href": "transport.html",
-   "show": true
+   "show": false
   },
   {
    "label": "انضم إلينا",
    "href": "join.html",
-   "show": true
+   "show": false
   },
   {
    "label": "سجّل ابنك",
    "href": "register.html",
-   "show": true
+   "show": false
   }
  ],
  "home": [
