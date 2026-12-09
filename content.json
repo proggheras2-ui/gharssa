@@ -1,5 +1,5 @@
 {
- "v": 27,
+ "v": 28,
  "site": {
   "titlePre": "برنامج",
   "name": "غرس",
@@ -139,13 +139,6 @@
      "href": "https://forms.gle/12do2TuQf1bp5TE77",
      "color": "t-red",
      "icon": "form"
-    },
-    {
-     "title": "انضم إلينا",
-     "desc": "تطوّع وكن جزءًا من رحلة التغيير",
-     "href": "join.html",
-     "color": "t-navy2",
-     "icon": "hand"
     }
    ]
   },
