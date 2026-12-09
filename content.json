@@ -1,5 +1,5 @@
 {
- "v": 28,
+ "v": 29,
  "site": {
   "titlePre": "برنامج",
   "name": "غرس",
@@ -106,13 +106,6 @@
    "show": true,
    "items": [
     {
-     "title": "المستويات",
-     "desc": "ستة مستويات من الحروف إلى التلاوة",
-     "href": "levels.html",
-     "color": "t-navy",
-     "icon": "book"
-    },
-    {
      "title": "التقارير",
      "desc": "تقرير إتقان الحروف وتقرير الحضور والغياب",
      "href": "reports.html",
@@ -132,13 +125,6 @@
      "href": "tarbawiyat.html",
      "color": "t-sky",
      "icon": "tree"
-    },
-    {
-     "title": "التسجيل",
-     "desc": "سجّل طفلك في برنامج غرس",
-     "href": "https://forms.gle/12do2TuQf1bp5TE77",
-     "color": "t-red",
-     "icon": "form"
     }
    ]
   },
