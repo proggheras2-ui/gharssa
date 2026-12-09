@@ -1,5 +1,5 @@
 {
- "v": 24,
+ "v": 25,
  "site": {
   "titlePre": "برنامج",
   "name": "غرس",
@@ -186,6 +186,34 @@
    ]
   },
   {
+   "id": "levels",
+   "type": "levels",
+   "title": "رحلة المستويات",
+   "show": true
+  },
+  {
+   "id": "stores",
+   "type": "stores",
+   "title": "",
+   "show": true,
+   "items": [
+    {
+     "title": "كتب نور البيان",
+     "desc": "اطلبها من متجر غراس",
+     "href": "https://gherassa-store.com/%D9%83%D8%AA%D8%A8-%D8%A8%D9%8A%D8%A7%D9%86/c1450878277?filters[category_id]=1450878277",
+     "icon": "book",
+     "style": "s1"
+    },
+    {
+     "title": "متجر غراس",
+     "desc": "منتجات تعليمية للأطفال",
+     "href": "https://store.gheras.sa/",
+     "icon": "store",
+     "style": "s2"
+    }
+   ]
+  },
+  {
    "id": "comps",
    "type": "comps",
    "title": "مكوّنات البرنامج",
@@ -212,12 +240,6 @@
      "icon": "i_sun_c"
     }
    ]
-  },
-  {
-   "id": "levels",
-   "type": "levels",
-   "title": "رحلة المستويات",
-   "show": true
   },
   {
    "id": "cards",
@@ -258,28 +280,6 @@
     {
      "title": "مرئي برنامج غرس ٢",
      "yt": "MhqqIhhVKY8"
-    }
-   ]
-  },
-  {
-   "id": "stores",
-   "type": "stores",
-   "title": "",
-   "show": true,
-   "items": [
-    {
-     "title": "كتب نور البيان",
-     "desc": "اطلبها من متجر غراس",
-     "href": "https://gherassa-store.com/%D9%83%D8%AA%D8%A8-%D8%A8%D9%8A%D8%A7%D9%86/c1450878277?filters[category_id]=1450878277",
-     "icon": "book",
-     "style": "s1"
-    },
-    {
-     "title": "متجر غراس",
-     "desc": "منتجات تعليمية للأطفال",
-     "href": "https://store.gheras.sa/",
-     "icon": "store",
-     "style": "s2"
     }
    ]
   }
