@@ -142,7 +142,11 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const ERR={onlytoday:'يمكنك التحضير لتاريخ اليوم فقط. التحضير والتعديل في الأيام الأخرى للمشرف الطلابي.',manual:'الإرسال التلقائي غير مفعّل',notoken:'لم يُربط حساب تقنيات بعد',attaccess:'لا يمكن فتح جدول التحضير، أبلغ مدير البرنامج',attnohead:'لم أجد عمود «اسم الطالب» في جدول التحضير',attempty:'جدول التحضير فارغ',baddate:'التاريخ غير موجود في الجدول',badpin:'الرمز غير صحيح',locked:'محاولات كثيرة.. انتظر ١٥ دقيقة ثم حاول',auth:'انتهت الجلسة، أدخل الرمز من جديد',forbidden:'ليست لديك صلاحية',moved:'تغيّر ترتيب الطلاب.. حدّث الصفحة'};
 let TOK='',ME=null,SHEETS=[];try{TOK=sessionStorage.getItem('ghars_ttok')||''}catch(e){}
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2800)}
-async function api(a,d={}){let r;try{r=await fetch(API_URL,{method:'POST',body:JSON.stringify({a,tok:TOK,...d})}).then(x=>x.json())}catch(e){throw Object.assign(new Error('net'),{msg:'تعذّر الاتصال، تحقّق من الإنترنت'})}
+const RETRY=['att.load','att.save','att.absent'];
+async function api(a,d={}){let r,kind='';const n=RETRY.includes(a)?3:1;
+ for(let i=0;i<n;i++){if(i)await new Promise(z=>setTimeout(z,1500*i));kind='';
+  try{const x=await fetch(API_URL,{method:'POST',body:JSON.stringify({a,tok:TOK,...d})});const t=await x.text();try{r=JSON.parse(t);break}catch(e){kind='busy'}}catch(e){kind=navigator.onLine===false?'off':'busy'}}
+ if(kind)throw Object.assign(new Error('net'),{msg:kind==='off'?'لا يوجد اتصال بالإنترنت، تحقّق من الشبكة ثم حاول مرة أخرى':'الخادم مشغول الآن من كثرة الطلبات، انتظر لحظات ثم اضغط حفظ مرة أخرى'})
  if(!r.ok){const e=new Error(r.error);e.msg=ERR[r.error]||'حدث خطأ';if(r.error==='auth'){TOK='';login(e.msg)}throw e}return r}
 function login(msg){$('#app').innerHTML=`<div class="card login"><h2>أدخل رمزك</h2><p>اكتب رمز الدخول الذي أعطاك إياه مدير البرنامج</p>
 <div class="pins">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="الرقم ${i+1}" autocomplete="off">`).join('')}</div><label class="rem"><input type="checkbox" id="rem" ${savedPin()!==null?'':'checked'}> حفظ الرمز على هذا الجوال (لا أحتاج إدخاله كل مرة)</label><div class="err" role="alert">${esc(msg||'')}</div><button class="btn" id="go">دخول</button></div>`;
