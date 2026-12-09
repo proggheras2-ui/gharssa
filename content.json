@@ -1,5 +1,5 @@
 {
- "v": 17,
+ "v": 18,
  "site": {
   "titlePre": "برنامج",
   "name": "غرس",
@@ -139,14 +139,6 @@
    ]
   },
   {
-   "id": "regcta",
-   "type": "regcta",
-   "title": "سجّل ابنك الآن",
-   "desc": "التسجيل في برنامج غرس للفصل الحالي.. خطوات قليلة لا تتجاوز دقيقتين",
-   "btn": "ابدأ التسجيل",
-   "show": true
-  },
-  {
    "id": "journey",
    "type": "journey",
    "title": "رحلة غرس",
@@ -155,10 +147,26 @@
    "show": true
   },
   {
+   "id": "regcta",
+   "type": "regcta",
+   "title": "سجّل ابنك الآن",
+   "desc": "التسجيل في برنامج غرس للفصل الحالي.. خطوات قليلة لا تتجاوز دقيقتين",
+   "btn": "ابدأ التسجيل",
+   "show": false
+  },
+  {
+   "id": "regcta1796790078175",
+   "type": "regcta",
+   "title": "",
+   "show": true,
+   "items": [],
+   "text": ""
+  },
+  {
    "id": "stats",
    "type": "stats",
    "title": "",
-   "show": true,
+   "show": false,
    "items": [
     {
      "n": 6,
