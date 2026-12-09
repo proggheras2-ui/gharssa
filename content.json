@@ -1,5 +1,5 @@
 {
- "v": 26,
+ "v": 27,
  "site": {
   "titlePre": "برنامج",
   "name": "غرس",
@@ -834,15 +834,9 @@
      "btn": "تواصل للتطوّع",
      "href": "https://wa.me/message/UXK4IDWOQAUQK1",
      "icon": "hand"
-    },
-    {
-     "title": "سجّل طفلك",
-     "text": "انضم إلينا حيث نزرع بذور الأمل ونرعى مستقبل أجيالنا، فكل يدٍ تساهم تصنع فارقًا في حياة الأطفال.",
-     "btn": "نموذج التسجيل",
-     "href": "https://forms.gle/12do2TuQf1bp5TE77",
-     "icon": "form"
     }
-   ]
+   ],
+   "show": false
   },
   {
    "id": "pmxfmusbx",
